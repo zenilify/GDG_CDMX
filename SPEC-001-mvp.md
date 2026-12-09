@@ -18,6 +18,8 @@
 - **Banner de avisos** arriba de todas las pantallas.
 - **Una sola fuente de datos:** `data/event.json` en este repo. El Tab5 trae una copia integrada (funciona sin red) y la descarga de GitHub cada 60 s.
 
+**Siguiente (reto Tangem, concepto):** tarjeta o anillo Tangem para pagar la comida y para identificarse en registro o a la entrada de un taller (la tarjeta firma un reto por NFC; requiere un lector NFC externo en la Tab5). No está en el MVP.
+
 **Queda fuera (anti-sobreingeniería):** cuentas y login, escaneo de QR, conteo real de aforo con sensores, app móvil, panel web de administración, mapas interiores por piso, idiomas además del español.
 
 ## 2. Modelo de datos (`data/event.json`)
