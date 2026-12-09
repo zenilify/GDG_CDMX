@@ -1,4 +1,6 @@
-# GDG CDMX Hackathon · Los Devins
+# OnStage · Los Devins · DevFest CDMX 2026
+**Un JSON, todas las pantallas al día.**
+
 Desarrollar un producto usando Devin AI de Cognition
 
 ## Guía de evento en Tab5 (DevFest CDMX 2026)
