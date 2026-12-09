@@ -1,0 +1,43 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#fan-src{position:absolute;left:192px;top:470px;width:360px;height:140px;border-radius:24px;background:#EC4899;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#0B0F14;font-family:'JetBrains Mono',monospace}
+.fl{position:absolute;left:552px;height:6px;width:520px;background:#EC4899;transform-origin:left center;border-radius:3px}
+.dev{position:absolute;left:1100px;width:620px;height:250px;display:flex;align-items:center;gap:32px}
+.dev .thumb{flex:0 0 auto;border-radius:14px;overflow:hidden;border:3px solid #243041;background:#151C25}
+.dev .thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.dev .lbl{font-size:40px;font-weight:800}
+.dev .sub{font-size:28px;color:#8B98A5;font-weight:400;margin-top:6px}
+#fan-t{position:absolute;left:192px;top:140px;font-size:64px;font-weight:900;letter-spacing:-0.03em}
+
+  </style>
+  <div id="root" data-composition-id="fanout" data-width="1920" data-height="1080">
+
+    <h2 id="fan-t" class="clip" data-start="0" data-duration="5.5">Todas las pantallas leen lo mismo</h2>
+    <div id="fan-src" class="clip" data-start="0" data-duration="5.5">event.json</div>
+    <div id="fan-l1" class="fl clip" data-start="0" data-duration="5.5" style="top:540px;rotate:-24deg"></div>
+    <div id="fan-l2" class="fl clip" data-start="0" data-duration="5.5" style="top:540px"></div>
+    <div id="fan-l3" class="fl clip" data-start="0" data-duration="5.5" style="top:540px;rotate:24deg"></div>
+    <div id="fan-d1" class="dev clip" data-start="0" data-duration="5.5" style="top:200px"><div class="thumb" style="width:300px;height:169px"><img src="assets/tab5-ahora.jpg" alt=""></div><div><div class="lbl">Tab5</div><div class="sub">en cada sala</div></div></div>
+    <div id="fan-d2" class="dev clip" data-start="0" data-duration="5.5" style="top:415px"><div class="thumb" style="width:150px;height:216px"><img src="assets/01-registro.png" alt=""></div><div><div class="lbl">Gafete QR</div><div class="sub">en cada organizador</div></div></div>
+    <div id="fan-d3" class="dev clip" data-start="0" data-duration="5.5" style="top:640px"><div class="thumb" style="width:120px;height:240px"><img src="assets/phone-mapa.png" alt=""></div><div><div class="lbl">Teléfono</div><div class="sub">sin instalar nada</div></div></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#fan-t",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.1);
+    tl.fromTo("#fan-src",{opacity:0,scale:0.8},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)"},0.4);
+    ["1","2","3"].forEach((n,i)=>{
+      tl.fromTo("#fan-l"+n,{scaleX:0},{scaleX:1,duration:0.45,ease:"power2.inOut"},1.0+i*0.6);
+      tl.fromTo("#fan-d"+n,{opacity:0,x:40},{opacity:1,x:0,duration:0.4,ease:"power3.out"},1.35+i*0.6);
+    });
+
+    window.__timelines["fanout"] = tl;
+  </script>
+</template>

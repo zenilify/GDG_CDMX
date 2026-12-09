@@ -1,0 +1,38 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#bd-badge{position:absolute;left:300px;top:150px;width:520px;height:751px;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#bd-badge img{display:block;width:520px;height:751px}
+#bd-scan{position:absolute;left:100px;width:320px;height:6px;top:370px;background:#22C55E;box-shadow:0 0 24px #22C55E;border-radius:3px}
+#bd-arrow{position:absolute;left:880px;top:480px;font-size:110px;font-weight:900;color:#EC4899}
+#bd-phone{position:absolute;left:1120px;top:120px;width:420px;height:840px;border-radius:48px;background:#1d232b;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#bd-phone-scr{width:392px;height:812px;border-radius:36px;overflow:hidden}
+#bd-phone-scr img{display:block;width:392px;height:784px;object-fit:cover;object-position:top}
+#bd-cap{bottom:40px}
+
+  </style>
+  <div id="root" data-composition-id="badge" data-width="1920" data-height="1080">
+
+    <div id="bd-badge" class="clip" data-start="0" data-duration="5.5"><img src="assets/01-registro.png" alt=""><div id="bd-scan"></div></div>
+    <div id="bd-arrow" class="clip" data-start="0" data-duration="5.5">→</div>
+    <div id="bd-phone" class="clip" data-start="0" data-duration="5.5"><div id="bd-phone-scr"><img src="assets/phone-tour.png" alt=""></div></div>
+    <div id="bd-cap" class="cap clip" data-start="0" data-duration="5.5">Escanea el gafete → guía y recorrido en tu teléfono</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#bd-badge",{opacity:0,y:40},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0);
+    tl.fromTo("#bd-scan",{y:0,opacity:0},{y:380,opacity:1,duration:1.1,ease:"sine.inOut"},0.7);
+    tl.fromTo("#bd-arrow",{opacity:0,x:-30},{opacity:1,x:0,duration:0.35,ease:"power3.out"},1.9);
+    tl.fromTo("#bd-phone",{opacity:0,x:80},{opacity:1,x:0,duration:0.5,ease:"power3.out"},2.2);
+    tl.fromTo("#bd-cap",{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:"power3.out"},2.8);
+
+    window.__timelines["badge"] = tl;
+  </script>
+</template>

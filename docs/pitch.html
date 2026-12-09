@@ -59,6 +59,11 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 </section>
 
 <section class="slide">
+  <div class="k">Cómo funciona · 36 s</div>
+  <video src="video/evento-tab5.mp4" poster="video/poster.jpg" controls muted playsinline preload="metadata" style="width:100%;max-height:74vh;border-radius:12px;border:2px solid var(--line);background:#000"></video>
+</section>
+
+<section class="slide">
   <div class="k">Cómo</div>
   <h2>Un JSON, todas las pantallas</h2>
   <div class="flow">
@@ -113,6 +118,6 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 const S=[...document.querySelectorAll('.slide')];let i=0;
 function go(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));S[i].classList.add('on');}
 document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);});
-document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+document.addEventListener('click',e=>{if(e.target.closest('video'))return;go(e.clientX>innerWidth/2?i+1:i-1);});
 </script>
 </body></html>

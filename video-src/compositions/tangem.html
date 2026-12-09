@@ -1,0 +1,46 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#tg-reader{position:absolute;left:1010px;top:330px;width:380px;height:380px;border-radius:40px;background:#151C25;border:3px solid #243041;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#8B98A5;text-align:center}
+#tg-rl{position:absolute;left:1010px;top:735px;width:380px;text-align:center;font-size:32px;font-weight:700;color:#8B98A5}
+#tg-ring{position:absolute;left:1050px;top:370px;width:300px;height:300px;border-radius:50%;border:6px solid #22C55E}
+#tg-card{position:absolute;z-index:3;left:400px;top:400px;width:400px;height:250px;border-radius:24px;background:linear-gradient(135deg,#2a2f38,#0e1116);border:2px solid #3a4250;padding:28px;font-size:40px;font-weight:900;letter-spacing:.02em}
+#tg-card small{display:block;font-size:28px;font-weight:400;color:#8B98A5;margin-top:96px}
+.tg-chip{position:absolute;left:1460px;font-size:40px;font-weight:800;padding:16px 28px;border-radius:999px;background:#151C25;border:2px solid #22C55E;color:#22C55E}
+#tg-t{position:absolute;left:192px;top:140px;font-size:64px;font-weight:900;letter-spacing:-0.03em}
+#tg-note{position:absolute;left:192px;bottom:110px;font-size:32px;color:#8B98A5}
+
+  </style>
+  <div id="root" data-composition-id="tangem" data-width="1920" data-height="1080">
+
+    <div id="tg-k" class="kick clip" data-start="0" data-duration="5" style="top:80px">Reto Tangem · concepto</div>
+    <h2 id="tg-t" class="clip" data-start="0" data-duration="5">Tu tarjeta o anillo Tangem</h2>
+    <div id="tg-reader" class="clip" data-start="0" data-duration="5"></div>
+    <div id="tg-rl" class="clip" data-start="0" data-duration="5">Tab5 + lector NFC</div>
+    <div id="tg-ring" class="clip" data-start="0" data-duration="5"></div>
+    <div id="tg-card" data-layout-allow-occlusion class="clip" data-start="0" data-duration="5">Tangem<small>llaves siempre offline</small></div>
+    <div id="tg-c1" class="tg-chip clip" data-start="0" data-duration="5" style="top:400px">✓ Paga la comida</div>
+    <div id="tg-c2" class="tg-chip clip" data-start="0" data-duration="5" style="top:520px">✓ Identifícate</div>
+    <div id="tg-note" class="clip" data-start="0" data-duration="5">Concepto para el reto: todavía no está construido.</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#tg-t",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0);
+    tl.fromTo(["#tg-reader","#tg-rl"],{opacity:0},{opacity:1,duration:0.4},0.2);
+    tl.fromTo("#tg-card",{opacity:0,x:-120},{opacity:1,x:0,duration:0.4,ease:"power3.out"},0.4);
+    tl.to("#tg-card",{x:600,duration:0.7,ease:"power2.inOut"},1.0);
+    tl.fromTo("#tg-ring",{opacity:0,scale:0.6},{opacity:1,scale:1.15,duration:0.5,ease:"power2.out"},1.7);
+    tl.fromTo("#tg-c1",{opacity:0,x:30},{opacity:1,x:0,duration:0.35,ease:"back.out(1.6)"},2.1);
+    tl.fromTo("#tg-c2",{opacity:0,x:30},{opacity:1,x:0,duration:0.35,ease:"back.out(1.6)"},2.5);
+    tl.fromTo("#tg-note",{opacity:0},{opacity:1,duration:0.4},1.6);
+
+    window.__timelines["tangem"] = tl;
+  </script>
+</template>

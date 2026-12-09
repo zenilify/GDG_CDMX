@@ -1,0 +1,33 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#t5-dev{position:absolute;left:304px;top:150px;width:1312px;height:752px;border-radius:36px;background:#1d232b;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#t5-scr{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:20px}
+#t5-img{display:block;width:1280px;height:720px}
+#t5-ban{position:absolute;left:16px;top:88px;width:1248px;height:46px;background:#EC4899;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-size:28px;font-weight:700;color:#0B0F14}
+#t5-cap{bottom:70px}
+#t5-cap b{color:#EC4899}
+
+  </style>
+  <div id="root" data-composition-id="tab5" data-width="1920" data-height="1080">
+
+    <div id="t5-dev" class="clip" data-start="0" data-duration="5.5"><div id="t5-scr"><img id="t5-img" src="assets/tab5-ahora.jpg" alt=""><div id="t5-ban">⚠ Aviso: el taller Wearables NFC se movió a Sala 2</div></div></div>
+    <div id="t5-cap" class="cap clip" data-start="0" data-duration="5.5">El staff cambia un dato → <b>todas las pantallas</b> lo muestran</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#t5-dev",{opacity:0,y:40},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0);
+    tl.fromTo("#t5-ban",{opacity:0,y:-20},{opacity:1,y:0,duration:0.35,ease:"power3.out"},1.8);
+    tl.fromTo("#t5-ban",{scale:1},{scale:1.03,duration:0.15,yoyo:true,repeat:3,ease:"sine.inOut"},2.2);
+    tl.fromTo("#t5-cap",{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:"power3.out"},2.6);
+
+    window.__timelines["tab5"] = tl;
+  </script>
+</template>

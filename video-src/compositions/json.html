@@ -1,0 +1,37 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#json-card{position:absolute;left:192px;top:300px;width:1536px;padding:48px 56px;background:#151C25;border:2px solid #243041;border-radius:24px}
+.jl{font-family:'JetBrains Mono',monospace;font-size:38px;line-height:1.6;color:#E6EDF3;white-space:pre}
+#json-t{position:absolute;left:192px;top:180px;font-size:72px;font-weight:900;letter-spacing:-0.03em}
+#json-t b{color:#EC4899}
+
+  </style>
+  <div id="root" data-composition-id="json" data-width="1920" data-height="1080">
+
+    <div id="json-k" class="kick clip" data-start="0" data-duration="5.5">La idea</div>
+    <h2 id="json-t" class="clip" data-start="0" data-duration="5.5">Un solo archivo: <b>event.json</b></h2>
+    <div id="json-card" class="clip" data-start="0" data-duration="5.5">
+      <div id="json-l0" class="jl">{</div>
+      <div id="json-l1" class="jl">  "announcement": "Talleres en Sala 1 y Sala 2",</div>
+      <div id="json-l2" class="jl">  "rooms": [ { "name": "Hackathon arena", "status": "full" } ],</div>
+      <div id="json-l3" class="jl">  "talks": [ { "start": "15:00", "title": "Wearables NFC" } ],</div>
+      <div id="json-l4" class="jl">  "faq":  [ { "q": "¿Primero registro o fila?" } ]</div>
+      <div id="json-l5" class="jl">}</div>
+    </div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#json-t",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.1);
+    tl.fromTo("#json-card > div",{opacity:0,x:-20},{opacity:1,x:0,duration:0.3,stagger:0.35,ease:"power2.out"},0.7);
+
+    window.__timelines["json"] = tl;
+  </script>
+</template>

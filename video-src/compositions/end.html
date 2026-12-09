@@ -1,0 +1,28 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#end-l{position:absolute;left:192px;right:192px;top:380px;text-align:center;font-size:96px;font-weight:900;letter-spacing:-0.04em;line-height:1.1}
+#end-l b{color:#EC4899}
+#end-s{position:absolute;left:192px;right:192px;top:640px;text-align:center;font-size:36px;color:#8B98A5}
+
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+
+    <h1 id="end-l" class="clip" data-start="0" data-duration="4">Un JSON.<br><b>Todas las pantallas al día.</b></h1>
+    <div id="end-s" class="clip" data-start="0" data-duration="4">Los Devins · DevFest CDMX 2026 · github.com/zenilify/GDG_CDMX</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#end-l",{opacity:0,y:30},{opacity:1,y:0,duration:0.6,ease:"power3.out"},0.1);
+    tl.fromTo("#end-s",{opacity:0},{opacity:1,duration:0.5},0.5);
+
+    window.__timelines["end"] = tl;
+  </script>
+</template>
