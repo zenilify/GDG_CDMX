@@ -24,6 +24,7 @@ static char *s_json;                 // current data (malloc'd)
 static char s_src[48] = "integrado";
 static char s_sel[16] = "";          // map building highlighted
 static int s_tab;
+static lv_obj_t *s_bar;            // campus room buttons (map pane)
 static TaskHandle_t s_task;
 static volatile bool s_up;
 
@@ -162,7 +163,7 @@ static void fill(void)                 // lock held; rebuild every pane from s_j
     }
     // 1 Mapa: rebuild only the room buttons + "here"
     {
-        lv_obj_t *bar = lv_obj_get_child(s_pane[1], 1);
+        lv_obj_t *bar = s_bar;
         lv_obj_clean(bar);
         static char rmap[16][16];
         for (int r = 0; r < rn && r < 16; r++) {
@@ -280,6 +281,249 @@ static void vip_build(lv_obj_t *p)
     label(p, f18, C_DIM, "Propuesta con Tangem, por validar: todav\xc3\xad" "a no est\xc3\xa1 construido.");
 }
 
+
+// ---------- building N1 floor plan (team design "Propuesta de mapa", DESIGN.md colours, dark scheme) ----------
+#define M_CARD   0x1A1B21
+#define M_ROOM   0x2E4480
+#define M_ROOMBD 0xB4C5FF
+#define M_ROOMTX 0xDBE1FF
+#define M_SEL    0xFFB0CD
+#define M_SELTX  0x640039
+#define M_SELBD  0xFFD9E4
+#define M_EVAC   0x95D5A0
+#define M_EXT    0x93000A
+#define M_EXTBD  0xFFB4AB
+#define M_NEU    0x2A2B31
+#define M_OUT    0x5A5C68
+#define M_INV    0xE3E2E9
+#define M_INVTX  0x2F3036
+#define M_RING   0x8C0053
+#define M_CHIP   0x2E4480
+// plan drawn in the design's pixel coordinates, shifted into the card
+#define OX 214
+#define OY 8
+#define PX(x) ((x) - 138 + OX)
+#define PY(y) ((y) - 178 + OY)
+
+typedef struct { char id; int x, y, w, h; int n; int pt[5][2]; const char *dir; } n1room_t;
+static const n1room_t R1[8] = {
+    { 'A', 141, 195, 38, 78, 4, {{235,396},{202,396},{202,268},{181,268}},
+      "Sube por el pasillo central; antes de la escalera, el sal\xc3\xb3n A est\xc3\xa1 a la izquierda." },
+    { 'B', 177, 183, 49, 44, 5, {{235,396},{202,396},{202,264},{221,264},{221,229}},
+      "Sube por el pasillo central y rodea la escalera por la derecha: el sal\xc3\xb3n B est\xc3\xa1 al fondo." },
+    { 'C', 227, 196, 36, 80, 4, {{235,396},{202,396},{202,268},{226,268}},
+      "Sube por el pasillo central; antes de la escalera, el sal\xc3\xb3n C est\xc3\xa1 a la derecha." },
+    { 'D', 141, 330, 38, 54, 4, {{235,396},{202,396},{202,357},{181,357}},
+      "Sube unos pasos por el pasillo central; el sal\xc3\xb3n D es la primera puerta a la izquierda." },
+    { 'E', 224, 357, 36, 26, 3, {{235,396},{242,396},{242,385}},
+      "El sal\xc3\xb3n E est\xc3\xa1 junto al vest\xc3\xad" "bulo, a unos pasos a la derecha." },
+    { 'F', 173, 406, 39, 51, 3, {{235,396},{235,432},{213,432}},
+      "Baja por el pasillo; el sal\xc3\xb3n F es la primera puerta a la izquierda." },
+    { 'G', 257, 406, 36, 53, 3, {{235,396},{235,432},{256,432}},
+      "Baja por el pasillo; el sal\xc3\xb3n G es la primera puerta a la derecha." },
+    { 'H', 172, 512, 121, 99, 2, {{235,396},{235,511}},
+      "Cruza el vest\xc3\xad" "bulo a la derecha y baja todo el pasillo hasta el sal\xc3\xb3n del fondo." },
+};
+static const int WC[4][4] = { {141,277,39,41}, {224,289,36,53}, {173,460,39,40}, {257,472,36,40} };
+static const int EXT[8][2] = { {183,237},{258,220},{258,272},{218,295},{184,328},{207,364},{253,439},{216,500} };
+// evacuation: dashed segments (x1,y1,x2,y2) and exit arrows (x,y,dir: 1 right, -1 left)
+static const int EV[7][4] = { {204,284,204,322}, {204,284,222,284}, {186,322,204,322}, {216,292,216,372},
+                              {226,402,264,402}, {226,402,226,508}, {226,468,248,468} };
+static const int EVA[4][3] = { {224,284,1}, {176,322,-1}, {266,402,1}, {250,468,1} };
+static const lv_point_precise_t OUTLINE[8] = {
+    {PX(140),PY(180)}, {PX(300),PY(190)}, {PX(301),PY(352)}, {PX(343),PY(380)},
+    {PX(352),PY(548)}, {PX(330),PY(632)}, {PX(138),PY(632)}, {PX(140),PY(180)} };
+
+static lv_obj_t *s_campus, *s_bldg, *s_seg[2], *s_chip[2], *s_evac, *s_ext, *s_route;
+static lv_obj_t *s_rbox[8], *s_rbtn[8], *s_sh_badge, *s_sh_title, *s_sh_dir;
+static lv_point_precise_t s_rpts[5];
+static lv_point_precise_t s_evpts[7][2];
+static int s_view = 1, s_n1 = 7;
+static bool s_chip_on[2] = { true, true };
+
+static lv_obj_t *mbox(lv_obj_t *p, int x, int y, int w, int h, uint32_t bg, uint32_t bd, int rad)
+{
+    lv_obj_t *o = lv_obj_create(p); plain(o, bg);
+    lv_obj_set_pos(o, x, y); lv_obj_set_size(o, w, h); lv_obj_set_style_radius(o, rad, 0);
+    lv_obj_set_style_border_width(o, bd ? 2 : 0, 0); if (bd) lv_obj_set_style_border_color(o, lv_color_hex(bd), 0);
+    lv_obj_set_style_pad_all(o, 0, 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+    return o;
+}
+static lv_obj_t *layer(lv_obj_t *p)          // transparent, click-through overlay the size of the card
+{
+    lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o);
+    lv_obj_set_size(o, LV_PCT(100), LV_PCT(100)); lv_obj_set_pos(o, 0, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+    return o;
+}
+static lv_obj_t *mline(lv_obj_t *p, const lv_point_precise_t *pts, int n, uint32_t col, int w, bool dash)
+{
+    lv_obj_t *l = lv_line_create(p); lv_line_set_points(l, pts, n);
+    lv_obj_set_style_line_color(l, lv_color_hex(col), 0); lv_obj_set_style_line_width(l, w, 0);
+    lv_obj_set_style_line_rounded(l, !dash, 0);
+    if (dash) { lv_obj_set_style_line_dash_width(l, 6, 0); lv_obj_set_style_line_dash_gap(l, 4, 0); }
+    lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
+    return l;
+}
+static void chip_paint(int k)
+{
+    lv_obj_set_style_bg_color(s_chip[k], lv_color_hex(s_chip_on[k] ? M_CHIP : C_BG), 0);
+    lv_obj_set_style_radius(s_chip[k], s_chip_on[k] ? 12 : 22, 0);
+    lv_obj_t *l = lv_obj_get_child(s_chip[k], 0);
+    lv_label_set_text_fmt(l, "%s%s", s_chip_on[k] ? LV_SYMBOL_OK " " : "",
+                          k ? "Extintores" : "Rutas de evacuaci\xc3\xb3n");
+}
+static void n1_select(int i)
+{
+    s_n1 = i;
+    for (int k = 0; k < 8; k++) {
+        bool on = k == i;
+        lv_obj_set_style_bg_color(s_rbox[k], lv_color_hex(on ? M_SEL : M_ROOM), 0);
+        lv_obj_set_style_border_color(s_rbox[k], lv_color_hex(on ? M_SELBD : M_ROOMBD), 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(s_rbox[k], 0), lv_color_hex(on ? M_SELTX : M_ROOMTX), 0);
+        lv_obj_set_style_bg_color(s_rbtn[k], lv_color_hex(on ? M_SEL : C_PANEL), 0);
+        lv_obj_set_style_radius(s_rbtn[k], on ? 12 : 26, 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(s_rbtn[k], 0), lv_color_hex(on ? M_SELTX : C_TEXT), 0);
+    }
+    const n1room_t *r = &R1[i];
+    for (int k = 0; k < r->n; k++) { s_rpts[k].x = PX(r->pt[k][0]); s_rpts[k].y = PY(r->pt[k][1]); }
+    lv_line_set_points(s_route, s_rpts, r->n);
+    lv_label_set_text_fmt(lv_obj_get_child(s_sh_badge, 0), "%c", r->id);
+    lv_label_set_text_fmt(s_sh_title, "Sal\xc3\xb3n %c", r->id);
+    lv_label_set_text(s_sh_dir, r->dir);
+}
+static void on_n1(lv_event_t *e) { n1_select((int)(intptr_t)lv_event_get_user_data(e)); }
+static void set_view(int v)
+{
+    s_view = v;
+    if (v) { lv_obj_add_flag(s_campus, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(s_bldg, LV_OBJ_FLAG_HIDDEN); }
+    else   { lv_obj_remove_flag(s_campus, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(s_bldg, LV_OBJ_FLAG_HIDDEN); }
+    for (int k = 0; k < 2; k++) {
+        lv_obj_set_style_bg_color(s_seg[k], lv_color_hex(k == v ? M_CHIP : C_BG), 0);
+        lv_label_set_text_fmt(lv_obj_get_child(s_seg[k], 0), "%s%s", k == v ? LV_SYMBOL_OK " " : "",
+                              k ? "Edificio \xc2\xb7 N1" : "Campus");
+        if (v) lv_obj_remove_flag(s_chip[k], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(s_chip[k], LV_OBJ_FLAG_HIDDEN);
+    }
+}
+static void on_seg(lv_event_t *e) { set_view((int)(intptr_t)lv_event_get_user_data(e)); }
+static void on_chip(lv_event_t *e)
+{
+    int k = (int)(intptr_t)lv_event_get_user_data(e);
+    s_chip_on[k] = !s_chip_on[k]; chip_paint(k);
+    lv_obj_t *g = k ? s_ext : s_evac;
+    if (s_chip_on[k]) lv_obj_remove_flag(g, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(g, LV_OBJ_FLAG_HIDDEN);
+}
+static lv_obj_t *mbtn(lv_obj_t *p, int w, int h, uint32_t bd)
+{
+    lv_obj_t *b = lv_obj_create(p); plain(b, C_BG);
+    lv_obj_set_size(b, w, h); lv_obj_set_style_radius(b, 22, 0);
+    lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, lv_color_hex(bd), 0);
+    lv_obj_set_style_pad_all(b, 0, 0); lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t *l = label(b, f18, C_TEXT, ""); lv_obj_center(l);
+    return b;
+}
+static void map_controls(lv_obj_t *p)
+{
+    lv_obj_t *r = lv_obj_create(p); plain(r, C_BG);
+    lv_obj_set_size(r, LV_PCT(100), 48); lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(r, 10, 0); lv_obj_remove_flag(r, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *seg = lv_obj_create(r); plain(seg, C_BG);
+    lv_obj_set_size(seg, 370, 46); lv_obj_set_style_radius(seg, 23, 0);
+    lv_obj_set_style_border_width(seg, 2, 0); lv_obj_set_style_border_color(seg, lv_color_hex(M_OUT), 0);
+    lv_obj_set_style_pad_all(seg, 0, 0); lv_obj_set_style_clip_corner(seg, true, 0);
+    lv_obj_set_flex_flow(seg, LV_FLEX_FLOW_ROW); lv_obj_remove_flag(seg, LV_OBJ_FLAG_SCROLLABLE);
+    for (int k = 0; k < 2; k++) {
+        s_seg[k] = mbtn(seg, 183, 42, C_BG); lv_obj_set_style_radius(s_seg[k], 0, 0); lv_obj_set_style_border_width(s_seg[k], 0, 0);
+        lv_obj_add_event_cb(s_seg[k], on_seg, LV_EVENT_CLICKED, (void *)(intptr_t)k);
+    }
+    static const int CW[2] = { 280, 190 };
+    for (int k = 0; k < 2; k++) {
+        s_chip[k] = mbtn(r, CW[k], 44, M_OUT);
+        lv_obj_add_event_cb(s_chip[k], on_chip, LV_EVENT_CLICKED, (void *)(intptr_t)k);
+        chip_paint(k);
+    }
+}
+static void bldg_build(lv_obj_t *p)
+{
+    s_bldg = lv_obj_create(p); plain(s_bldg, C_BG);
+    lv_obj_set_size(s_bldg, LV_PCT(100), 476); lv_obj_set_style_pad_all(s_bldg, 0, 0);
+    lv_obj_remove_flag(s_bldg, LV_OBJ_FLAG_SCROLLABLE);
+
+    // plan card
+    lv_obj_t *c = mbox(s_bldg, 0, 0, 444, 476, M_CARD, 0, 28);
+    mline(c, OUTLINE, 8, M_OUT, 2, false);
+    lv_obj_t *nv = mbox(c, 14, 14, 104, 32, M_INV, 0, 16);
+    lv_obj_t *l = label(nv, f18, M_INVTX, "Nivel N1"); lv_obj_center(l);
+    for (int i = 0; i < 4; i++) {
+        lv_obj_t *w = mbox(c, PX(WC[i][0]), PY(WC[i][1]), WC[i][2], WC[i][3], M_NEU, M_OUT, 5);
+        l = label(w, f18, 0xC4C6D3, "WC"); lv_obj_center(l);
+    }
+    lv_obj_t *st = mbox(c, PX(188), PY(237), 28, 21, M_NEU, M_OUT, 3);
+    for (int k = 0; k < 4; k++) { lv_obj_t *h = mbox(st, 4 + k * 6, 2, 2, 15, 0xC4C6D3, 0, 0); (void)h; }
+    for (int i = 0; i < 8; i++) {
+        const n1room_t *r = &R1[i];
+        s_rbox[i] = mbox(c, PX(r->x), PY(r->y), r->w, r->h, M_ROOM, M_ROOMBD, r->id == 'H' ? 16 : 10);
+        lv_obj_add_flag(s_rbox[i], LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_ext_click_area(s_rbox[i], 6);
+        char t[2] = { r->id, 0 };
+        l = label(s_rbox[i], r->id == 'H' ? f40 : f24, M_ROOMTX, t); lv_obj_center(l);
+        lv_obj_add_event_cb(s_rbox[i], on_n1, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    }
+    s_evac = layer(c);
+    for (int i = 0; i < 7; i++) {
+        s_evpts[i][0].x = PX(EV[i][0]); s_evpts[i][0].y = PY(EV[i][1]);
+        s_evpts[i][1].x = PX(EV[i][2]); s_evpts[i][1].y = PY(EV[i][3]);
+        mline(s_evac, s_evpts[i], 2, M_EVAC, 3, true);
+    }
+    for (int i = 0; i < 4; i++) {
+        l = label(s_evac, f18, M_EVAC, EVA[i][2] > 0 ? LV_SYMBOL_RIGHT : LV_SYMBOL_LEFT);
+        lv_obj_set_pos(l, PX(EVA[i][0]) - (EVA[i][2] > 0 ? 4 : 12), PY(EVA[i][1]) - 11);
+    }
+    s_ext = layer(c);
+    for (int i = 0; i < 8; i++) {
+        lv_obj_t *x = mbox(s_ext, PX(EXT[i][0]) - 6, PY(EXT[i][1]) - 8, 12, 16, M_EXT, 0, 3);
+        lv_obj_set_style_border_width(x, 1, 0); lv_obj_set_style_border_color(x, lv_color_hex(M_EXTBD), 0);
+    }
+    s_route = mline(c, s_rpts, 2, M_SEL, 6, false);
+    lv_obj_t *aq = mbox(c, PX(166), PY(381), 70, 28, M_INV, M_RING, 14);
+    lv_obj_set_style_border_width(aq, 3, 0);
+    l = label(aq, f18, M_INVTX, "AQU\xc3\x8d"); lv_obj_center(l);
+    // legend (bottom-left of the card)
+    static const lv_point_precise_t LG[2] = { {0, 0}, {30, 0} };
+    lv_obj_t *lg = mline(c, LG, 2, M_EVAC, 3, true); lv_obj_set_pos(lg, 16, 382);
+    l = label(c, f18, C_DIM, "Evacuaci\xc3\xb3n"); lv_obj_set_pos(l, 54, 370);
+    lg = mline(c, LG, 2, M_SEL, 6, false); lv_obj_set_pos(lg, 16, 412);
+    l = label(c, f18, C_DIM, "Tu ruta"); lv_obj_set_pos(l, 54, 400);
+    lv_obj_t *x = mbox(c, 24, 432, 12, 16, M_EXT, 0, 3);
+    lv_obj_set_style_border_width(x, 1, 0); lv_obj_set_style_border_color(x, lv_color_hex(M_EXTBD), 0);
+    l = label(c, f18, C_DIM, "Extintor"); lv_obj_set_pos(l, 54, 430);
+
+    // right column: room buttons + bottom sheet
+    lv_obj_t *rc = lv_obj_create(s_bldg); plain(rc, C_BG);
+    lv_obj_set_pos(rc, 460, 0); lv_obj_set_size(rc, 550, 476); lv_obj_set_style_pad_all(rc, 0, 0);
+    lv_obj_remove_flag(rc, LV_OBJ_FLAG_SCROLLABLE);
+    l = label(rc, f18, C_DIM, "Salones del nivel N1"); lv_obj_set_pos(l, 4, 0);
+    for (int i = 0; i < 8; i++) {
+        s_rbtn[i] = mbtn(rc, 128, 52, M_OUT);
+        lv_obj_set_pos(s_rbtn[i], (i % 4) * 138, 34 + (i / 4) * 62);
+        lv_obj_t *bl = lv_obj_get_child(s_rbtn[i], 0); lv_obj_set_style_text_font(bl, f24, 0);
+        lv_label_set_text_fmt(bl, "Sal\xc3\xb3n %c", R1[i].id);
+        lv_obj_add_event_cb(s_rbtn[i], on_n1, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    }
+    lv_obj_t *sh = mbox(rc, 0, 170, 540, 306, C_PANEL, 0, 28);
+    lv_obj_set_style_pad_all(sh, 24, 0);
+    lv_obj_t *grab = mbox(sh, 0, -12, 48, 5, M_OUT, 0, 3); lv_obj_align(grab, LV_ALIGN_TOP_MID, 0, -12);
+    s_sh_badge = mbox(sh, 0, 6, 52, 52, M_SEL, 0, 14);
+    l = label(s_sh_badge, f30, M_SELTX, "H"); lv_obj_center(l);
+    s_sh_title = label(sh, f40, C_TEXT, ""); lv_obj_set_pos(s_sh_title, 70, 8);
+    s_sh_dir = label(sh, f24, C_TEXT, ""); lv_obj_set_pos(s_sh_dir, 0, 80);
+    lv_obj_set_width(s_sh_dir, 490); lv_label_set_long_mode(s_sh_dir, LV_LABEL_LONG_WRAP);
+    l = label(sh, f18, C_DIM, "Sala del evento: por asignar en event.json"); lv_obj_align(l, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+    n1_select(s_n1);
+}
+
 static void show_tab(int i)
 {
     s_tab = i;
@@ -350,7 +594,12 @@ void event_app_open(void)
         vip_build(s_pane[6]);
         // map pane: fixed canvas + room bar
         lv_obj_set_flex_flow(s_pane[1], LV_FLEX_FLOW_COLUMN);
-        lv_obj_t *mp = lv_obj_create(s_pane[1]); plain(mp, 0x0F2A1E);
+        lv_obj_remove_flag(s_pane[1], LV_OBJ_FLAG_SCROLLABLE);
+        map_controls(s_pane[1]);
+        s_campus = lv_obj_create(s_pane[1]); plain(s_campus, C_BG);
+        lv_obj_set_size(s_campus, LV_PCT(100), LV_SIZE_CONTENT); lv_obj_set_flex_flow(s_campus, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(s_campus, 8, 0); lv_obj_remove_flag(s_campus, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_t *mp = lv_obj_create(s_campus); plain(mp, 0x0F2A1E);
         lv_obj_set_size(mp, 1000, 400); lv_obj_set_style_radius(mp, 12, 0); lv_obj_remove_flag(mp, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_style_pad_all(mp, 0, 0);
         lv_obj_t *rt = lv_obj_create(mp); plain(rt, C_LINE); lv_obj_set_size(rt, 1000, 26); lv_obj_set_pos(rt, 0, 0);
@@ -367,9 +616,11 @@ void event_app_open(void)
             s_bld_box[i] = o;
         }
         s_here = label(mp, f18, C_AMBER, LV_SYMBOL_GPS " AQUÍ"); lv_obj_add_flag(s_here, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_t *bar = lv_obj_create(s_pane[1]); plain(bar, C_BG);
+        lv_obj_t *bar = lv_obj_create(s_campus); plain(bar, C_BG); s_bar = bar;
         lv_obj_set_size(bar, LV_PCT(100), LV_SIZE_CONTENT); lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW_WRAP);
         lv_obj_set_style_pad_column(bar, 10, 0); lv_obj_set_style_pad_row(bar, 8, 0); lv_obj_remove_flag(bar, LV_OBJ_FLAG_SCROLLABLE);
+        bldg_build(s_pane[1]);
+        set_view(1);
         s_status = label(body, f18, C_DIM, ""); lv_obj_align(s_status, LV_ALIGN_BOTTOM_LEFT, 0, 4);
         fill();
         show_tab(0);
@@ -383,4 +634,10 @@ void event_show_tab(int i)            // serial "evtab <n>": switch OnStage tab 
 {
     if (!s_scr || i < 0 || i > 6) return;
     lock(); show_tab(i); unlock();
+}
+
+void event_n1_room(char id)           // serial "evroom <A-H>": select a room on the N1 plan (demos, screenshots)
+{
+    if (!s_scr || id < 'A' || id > 'H') return;
+    lock(); show_tab(1); set_view(1); n1_select(id - 'A'); unlock();
 }
