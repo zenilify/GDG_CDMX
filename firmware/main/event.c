@@ -19,7 +19,7 @@ static const char *TAG = "event";
 #define EV_URL "https://raw.githubusercontent.com/zenilify/GDG_CDMX/main/data/event.json"
 extern const char ev_json_start[] asm("_binary_event_json_start");
 
-static lv_obj_t *s_scr, *s_banner, *s_bannertxt, *s_status, *s_pane[6], *s_nav[6], *s_bld_box[16], *s_here;
+static lv_obj_t *s_scr, *s_banner, *s_bannertxt, *s_status, *s_pane[7], *s_nav[7], *s_bld_box[16], *s_here;
 static char *s_json;                 // current data (malloc'd)
 static char s_src[48] = "integrado";
 static char s_sel[16] = "";          // map building highlighted
@@ -228,10 +228,62 @@ static void fill(void)                 // lock held; rebuild every pane from s_j
     lv_label_set_text(s_status, b); free(up);
 }
 
+
+// 6 VIP: Tangem wallet as VIP pass (static concept screen, not data-driven)
+static lv_obj_t *vbox(lv_obj_t *p, uint32_t border, int w, int h)
+{
+    lv_obj_t *b = lv_obj_create(p); plain(b, C_PANEL);
+    lv_obj_set_size(b, w, h); lv_obj_set_style_radius(b, 12, 0);
+    lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, lv_color_hex(border), 0);
+    lv_obj_set_style_pad_all(b, 12, 0); lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLLABLE);
+    return b;
+}
+static lv_obj_t *vrow(lv_obj_t *p, int gap)
+{
+    lv_obj_t *r = lv_obj_create(p); plain(r, C_BG);
+    lv_obj_set_size(r, LV_PCT(100), LV_SIZE_CONTENT); lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(r, gap, 0); lv_obj_remove_flag(r, LV_OBJ_FLAG_SCROLLABLE);
+    return r;
+}
+static void vip_build(lv_obj_t *p)
+{
+    lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+    label(p, f18, C_PINK, "RETO TANGEM  " LV_SYMBOL_BULLET "  ACCESO VIP");
+    label(p, f40, C_TEXT, "Tu wallet Tangem es tu pase VIP");
+    lv_obj_t *fl = vrow(p, 8);
+    static const char *ST[3] = { "1  Acercas tu\ntarjeta Tangem", "2  La tarjeta firma\nun reto de OnStage",
+                                 "3  OnStage verifica tu\ndirecci\xc3\xb3n p\xc3\xba" "blica" };
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *b = vbox(fl, C_LINE, 292, 86);
+        lv_obj_t *l = label(b, f24, C_TEXT, ST[i]); lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+        if (i < 2) label(fl, f24, C_PINK, LV_SYMBOL_RIGHT);
+    }
+    lv_obj_t *bt = vrow(p, 24);
+    lv_obj_t *ps = vbox(bt, C_AMBER, 400, 214);
+    lv_obj_set_style_bg_color(ps, lv_color_hex(0x1E1A0E), 0); lv_obj_set_style_border_width(ps, 4, 0);
+    lv_obj_set_style_radius(ps, 20, 0); lv_obj_set_style_pad_all(ps, 18, 0);
+    lv_obj_set_flex_flow(ps, LV_FLEX_FLOW_COLUMN); lv_obj_set_style_pad_row(ps, 8, 0);
+    label(ps, f40, C_AMBER, "VIP");
+    label(ps, f24, C_TEXT, "Direcci\xc3\xb3n verificada " LV_SYMBOL_OK);
+    label(ps, f18, C_DIM, "Sin cuenta, sin contrase\xc3\xb1" "a,\nsin datos personales");
+    lv_obj_t *pk = lv_obj_create(bt); plain(pk, C_BG);
+    lv_obj_set_size(pk, 560, LV_SIZE_CONTENT); lv_obj_set_flex_flow(pk, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(pk, 12, 0); lv_obj_remove_flag(pk, LV_OBJ_FLAG_SCROLLABLE);
+    static const char *PK[3] = { "Fila r\xc3\xa1pida en registro", "Lugar reservado en el taller",
+                                 "Regalos de patrocinadores" };
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *c = vbox(pk, C_AMBER, LV_PCT(100), 58); lv_obj_set_style_radius(c, 29, 0);
+        lv_obj_t *l = label(c, f24, C_AMBER, ""); lv_label_set_text_fmt(l, LV_SYMBOL_OK "  %s", PK[i]);
+        lv_obj_align(l, LV_ALIGN_LEFT_MID, 8, 0);
+    }
+    label(p, f18, C_DIM, "Propuesta con Tangem, por validar: todav\xc3\xad" "a no est\xc3\xa1 construido.");
+}
+
 static void show_tab(int i)
 {
     s_tab = i;
-    for (int k = 0; k < 6; k++) {
+    for (int k = 0; k < 7; k++) {
         if (k == i) lv_obj_remove_flag(s_pane[k], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(s_pane[k], LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_style_bg_color(s_nav[k], lv_color_hex(k == i ? C_PINK : C_PANEL), 0);
     }
@@ -283,17 +335,19 @@ void event_app_open(void)
         lv_obj_remove_flag(s_banner, LV_OBJ_FLAG_SCROLLABLE); lv_obj_align(s_banner, LV_ALIGN_TOP_LEFT, 0, 0);
         s_bannertxt = label(s_banner, f24, C_BG, ""); lv_obj_align(s_bannertxt, LV_ALIGN_LEFT_MID, 8, 0);
         lv_label_set_long_mode(s_bannertxt, LV_LABEL_LONG_SCROLL_CIRCULAR); lv_obj_set_width(s_bannertxt, 1200);
-        static const char *NAV[6] = { LV_SYMBOL_PLAY " Ahora", LV_SYMBOL_GPS " Mapa", LV_SYMBOL_LIST " Agenda",
-                                      LV_SYMBOL_FILE " FAQ", LV_SYMBOL_OK " Llegada", LV_SYMBOL_SETTINGS " Staff" };
+        static const char *NAV[7] = { LV_SYMBOL_PLAY " Ahora", LV_SYMBOL_GPS " Mapa", LV_SYMBOL_LIST " Agenda",
+                                      LV_SYMBOL_FILE " FAQ", LV_SYMBOL_OK " Llegada", LV_SYMBOL_SETTINGS " Staff",
+                                      LV_SYMBOL_CHARGE " VIP" };
         lv_obj_t *nav = lv_obj_create(body); plain(nav, C_BG);
         lv_obj_set_size(nav, 200, 540); lv_obj_align(nav, LV_ALIGN_TOP_LEFT, 0, 54);
         lv_obj_set_flex_flow(nav, LV_FLEX_FLOW_COLUMN); lv_obj_set_style_pad_row(nav, 10, 0);
         lv_obj_remove_flag(nav, LV_OBJ_FLAG_SCROLLABLE);
-        for (int i = 0; i < 6; i++) {
-            s_nav[i] = pill(nav, NAV[i], C_PANEL, f24); lv_obj_set_size(s_nav[i], LV_PCT(100), 72);
+        for (int i = 0; i < 7; i++) {
+            s_nav[i] = pill(nav, NAV[i], C_PANEL, f24); lv_obj_set_size(s_nav[i], LV_PCT(100), 66);
             lv_obj_add_event_cb(s_nav[i], on_nav, LV_EVENT_CLICKED, (void *)(intptr_t)i);
         }
-        for (int i = 0; i < 6; i++) s_pane[i] = pane(body);
+        for (int i = 0; i < 7; i++) s_pane[i] = pane(body);
+        vip_build(s_pane[6]);
         // map pane: fixed canvas + room bar
         lv_obj_set_flex_flow(s_pane[1], LV_FLEX_FLOW_COLUMN);
         lv_obj_t *mp = lv_obj_create(s_pane[1]); plain(mp, 0x0F2A1E);
@@ -323,4 +377,10 @@ void event_app_open(void)
     open_scr(s_scr);
     if (!s_task) { s_up = true; xTaskCreatePinnedToCore(poll_task, "event", 8192, NULL, 3, &s_task, 0); }
     else s_up = true;
+}
+
+void event_show_tab(int i)            // serial "evtab <n>": switch OnStage tab (demos, screenshots)
+{
+    if (!s_scr || i < 0 || i > 6) return;
+    lock(); show_tab(i); unlock();
 }
