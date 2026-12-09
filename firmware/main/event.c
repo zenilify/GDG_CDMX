@@ -14,6 +14,8 @@
 #include "ui_priv.h"
 #include "papp.h"
 #include "papp_http.h"
+#include "settings.h"
+#include <strings.h>
 
 static const char *TAG = "event";
 #define EV_URL "https://raw.githubusercontent.com/zenilify/GDG_CDMX/main/data/event.json"
@@ -534,10 +536,16 @@ static void show_tab(int i)
 }
 static void on_nav(lv_event_t *e) { show_tab((int)(intptr_t)lv_event_get_user_data(e)); }
 
-static int fetch(char **out)
+static int fetch_url(const char *url, const char *key, char **out)
 {
-    esp_http_client_config_t c = { .url = EV_URL, .timeout_ms = 6000, .crt_bundle_attach = esp_crt_bundle_attach, .buffer_size = 4096 };
+    esp_http_client_config_t c = { .url = url, .timeout_ms = 6000, .crt_bundle_attach = esp_crt_bundle_attach, .buffer_size = 4096 };
     esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return -1;
+    esp_http_client_set_header(h, "Accept", "application/json");
+    if (key && key[0]) {                       // header name not confirmed yet: send both forms
+        char a[200]; snprintf(a, sizeof a, "Bearer %s", key);
+        esp_http_client_set_header(h, "Authorization", a);
+        esp_http_client_set_header(h, "X-API-Key", key);
+    }
     int st = -1;
     if (esp_http_client_open(h, 0) == ESP_OK) {
         esp_http_client_fetch_headers(h);
@@ -550,15 +558,123 @@ static int fetch(char **out)
     esp_http_client_cleanup(h);
     return st;
 }
+
+// ---------- OnStage platform API (os_url / os_key / os_event in NVS; none set = GitHub JSON) ----------
+static char s_os_url[160], s_os_key[160], s_os_event[64];
+
+static void jesc(char *d, size_t dn, const char *v)             // JSON-escape v into d
+{
+    size_t n = 0;
+    for (; *v && n + 3 < dn; v++) {
+        if (*v == '"' || *v == '\\') { d[n++] = '\\'; d[n++] = *v; }
+        else if ((unsigned char)*v >= 0x20) d[n++] = *v;
+    }
+    d[n] = 0;
+}
+// "2026-12-09T17:00:00+00:00" -> "11:00" in CDMX (UTC-6, no DST); "" if unparsable
+static void iso_hm(const char *iso, char out[6])
+{
+    out[0] = 0;
+    const char *t = strchr(iso, 'T'); if (!t || strlen(t) < 6) return;
+    int hh = atoi(t + 1), mm = atoi(t + 4), off = 0;
+    const char *z = t + 6; while (*z && *z != '+' && *z != '-' && *z != 'Z') z++;
+    if (*z == '+' || *z == '-') { int oh = atoi(z + 1), om = strlen(z) >= 6 ? atoi(z + 4) : 0; off = (oh * 60 + om) * (*z == '-' ? -1 : 1); }
+    int m = ((hh * 60 + mm - off - 360) % 1440 + 1440) % 1440;
+    snprintf(out, 6, "%02d:%02d", m / 60, m % 60);
+}
+// replace the array value of "key" in j with arr; returns malloc'd json
+static char *splice(const char *j, const char *key, const char *arr)
+{
+    char pat[32]; snprintf(pat, sizeof pat, "\"%s\"", key);
+    const char *p = strstr(j, pat); if (!p) return NULL;
+    const char *a = strchr(p, '['); if (!a) return NULL;
+    int d = 0; bool str = false; const char *e = a;
+    for (; *e; e++) {
+        if (str) { if (*e == '\\' && e[1]) e++; else if (*e == '"') str = false; continue; }
+        if (*e == '"') str = true; else if (*e == '[') d++; else if (*e == ']' && --d == 0) break;
+    }
+    if (!*e) return NULL;
+    size_t n1 = a - j, n2 = strlen(arr), n3 = strlen(e + 1);
+    char *o = malloc(n1 + n2 + n3 + 1); if (!o) return NULL;
+    memcpy(o, j, n1); memcpy(o + n1, arr, n2); memcpy(o + n1 + n2, e + 1, n3 + 1);
+    return o;
+}
+// GET schedule (+ availability per running session) and rebuild rooms/talks on top of the built-in JSON
+static char *os_fetch(int *status)
+{
+    char url[300]; char *body = NULL;
+    snprintf(url, sizeof url, "%s/events/%s/schedule", s_os_url, s_os_event);
+    int st = fetch_url(url, s_os_key, &body); *status = st;
+    ESP_LOGI(TAG, "GET schedule -> %d", st);
+    if (st != 200 || !body || !strstr(body, "\"sessions\"")) { free(body); return NULL; }
+    const char *ss[32], *se[32]; int n = objs(body, "sessions", ss, se, 32);
+    if (n == 0) { free(body); return NULL; }
+    time_t t = time(NULL); struct tm tm; localtime_r(&t, &tm);
+    char now[6]; snprintf(now, sizeof now, "%02d:%02d", tm.tm_hour, tm.tm_min);
+    bool clock_ok = tm.tm_year > 120;
+    static char rid[16][48]; static bool rfull[16]; int rn = 0;
+    size_t cap = 12288, tl = 1; char *talks = malloc(cap); if (!talks) { free(body); return NULL; }
+    strcpy(talks, "[");
+    for (int i = 0; i < n; i++) {
+        char *id = fld(ss[i], se[i], "slug"), *ti = fld(ss[i], se[i], "title"), *rm = fld(ss[i], se[i], "room");
+        if (!id[0]) { free(id); id = fld(ss[i], se[i], "id"); }   // routes take the slug; id as fallback
+        char *sa = fld(ss[i], se[i], "starts_at"), *ea = fld(ss[i], se[i], "ends_at"), *sp = fld(ss[i], se[i], "speaker");
+        char sh[6], eh[6]; iso_hm(sa, sh); iso_hm(ea, eh);
+        if (!rm[0]) { free(rm); rm = strdup("Por asignar"); }
+        int r = 0; for (; r < rn; r++) if (!strcmp(rid[r], rm)) break;
+        if (r == rn && rn < 16) { snprintf(rid[rn], sizeof rid[rn], "%s", rm); rfull[rn] = false; rn++; }
+        if (clock_ok && r < 16 && strcmp(sh, now) <= 0 && strcmp(now, eh) < 0 && id[0]) {   // running: is it full?
+            char *ab = NULL; char u2[300];
+            snprintf(u2, sizeof u2, "%s/events/%s/availability", s_os_url, id);
+            if (fetch_url(u2, s_os_key, &ab) == 200 && ab) { char *av = json_str(ab, "available"); if (av && !strcmp(av, "0")) rfull[r] = true; free(av); }
+            free(ab);
+        }
+        char et[200], er[96], es[96];
+        jesc(et, sizeof et, ti); jesc(er, sizeof er, rm); jesc(es, sizeof es, sp);
+        char item[640];
+        int k = snprintf(item, sizeof item, "%s{\"start\":\"%s\",\"end\":\"%s\",\"room\":\"%s\",\"title\":\"%s\",\"speaker\":\"%s\"}",
+                         tl > 1 ? "," : "", sh, eh, er, et, es);
+        if (k > 0 && tl + k + 2 < cap) { memcpy(talks + tl, item, k); tl += k; talks[tl] = 0; }
+        free(id); free(ti); free(rm); free(sa); free(ea); free(sp);
+    }
+    strcat(talks, "]");
+    free(body);
+    // rooms: one per API room; keep where/map from a built-in room with the same name
+    const char *bs[16], *be[16]; int bn = objs(ev_json_start, "rooms", bs, be, 16);
+    char *rooms = malloc(4096); size_t rl = 1; strcpy(rooms, "[");
+    for (int r = 0; r < rn && rooms; r++) {
+        char wh[96] = "", mp[32] = "";
+        for (int b = 0; b < bn; b++) { char *nm = fld(bs[b], be[b], "name"); if (!strcasecmp(nm, rid[r])) {
+            char *w = fld(bs[b], be[b], "where"), *m = fld(bs[b], be[b], "map"); jesc(wh, sizeof wh, w); jesc(mp, sizeof mp, m); free(w); free(m); }
+            free(nm); }
+        char er[96]; jesc(er, sizeof er, rid[r]);
+        char item[320];
+        int k = snprintf(item, sizeof item, "%s{\"id\":\"%s\",\"name\":\"%s\",\"where\":\"%s\",\"map\":\"%s\",\"status\":\"%s\"}",
+                         rl > 1 ? "," : "", er, er, wh, mp, rfull[r] ? "full" : "open");
+        if (k > 0 && rl + k + 2 < 4096) { memcpy(rooms + rl, item, k); rl += k; rooms[rl] = 0; }
+    }
+    if (rooms) strcat(rooms, "]");
+    char *j1 = rooms ? splice(ev_json_start, "rooms", rooms) : NULL;
+    char *j2 = j1 ? splice(j1, "talks", talks) : NULL;
+    free(j1); free(rooms); free(talks);
+    return j2;
+}
+
+static int fetch(char **out) { return fetch_url(EV_URL, NULL, out); }
+
 static void poll_task(void *x)
 {
     while (s_up) {
-        char *body = NULL; int st = fetch(&body);
-        ESP_LOGI(TAG, "GET event.json -> %d", st);
-        if (st == 200 && body && strstr(body, "\"talks\"")) {
+        char *body = NULL; int st = -1; bool api = false;
+        if (s_os_url[0]) {
+            body = os_fetch(&st); api = body != NULL;
+            if (!api) ESP_LOGW(TAG, "OnStage API unavailable (%d): trying GitHub", st);
+        }
+        if (!api) { st = fetch(&body); ESP_LOGI(TAG, "GET event.json -> %d", st); }
+        if ((api || st == 200) && body && strstr(body, "\"talks\"")) {
             lock(); free(s_json); s_json = body; body = NULL;
             time_t t = time(NULL); struct tm tm; localtime_r(&t, &tm);
-            snprintf(s_src, sizeof s_src, "GitHub %02d:%02d", tm.tm_hour, tm.tm_min);
+            snprintf(s_src, sizeof s_src, "%s %02d:%02d", api ? "API OnStage" : "GitHub", tm.tm_hour, tm.tm_min);
             fill(); show_tab(s_tab); unlock();
         }
         free(body);
@@ -570,6 +686,13 @@ void event_leave(void) { s_up = false; }
 
 void event_app_open(void)
 {
+    if (!s_os_url[0]) {
+        settings_get_str("os_url", s_os_url, sizeof s_os_url);
+        settings_get_str("os_key", s_os_key, sizeof s_os_key);
+        if (!settings_get_str("os_event", s_os_event, sizeof s_os_event)) snprintf(s_os_event, sizeof s_os_event, "devfest-cdmx-2026");
+        size_t L = strlen(s_os_url); if (L && s_os_url[L - 1] == '/') s_os_url[L - 1] = 0;
+        ESP_LOGI(TAG, "OnStage API: %s (key %s, event %s)", s_os_url[0] ? s_os_url : "off", s_os_key[0] ? "set" : "none", s_os_event);
+    }
     if (!s_scr) {
         s_json = strdup(ev_json_start);
         lv_obj_t *body = app_frame(&s_scr, "OnStage  ·  DevFest CDMX", C_PINK);
