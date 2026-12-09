@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Los Devins · Guía de evento en Tab5</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0B0F14;--panel:#151C25;--line:#243041;--text:#E6EDF3;--dim:#8B98A5;--pink:#EC4899;--amber:#F59E0B;--green:#22C55E;--teal:#14B8A6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.slide{display:none;width:100vw;height:100vh;padding:6vh 7vw;flex-direction:column;justify-content:center}
+.slide.on{display:flex}
+h1{font-size:6vw;margin:0 0 2vh;line-height:1.05}h2{font-size:3.6vw;margin:0 0 3vh}
+.k{color:var(--pink);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.6vw;margin-bottom:1.5vh}
+p,li{font-size:2.1vw;line-height:1.45;color:var(--text)}li{margin:.6vh 0}.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.card{background:var(--panel);border-radius:16px;padding:2.4vh 1.6vw;border-top:6px solid var(--pink)}
+.card h3{margin:0 0 1vh;font-size:2vw}.card p{font-size:1.6vw;margin:0;color:var(--dim)}
+.flow{display:flex;align-items:center;gap:1.2vw;flex-wrap:wrap;font-size:2vw}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:1.4vh 1.2vw}
+.arrow{color:var(--pink);font-size:2.6vw}
+img{max-height:58vh;max-width:100%;border-radius:12px;border:2px solid var(--line)}
+code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
+.nav{position:fixed;bottom:2vh;right:3vw;color:var(--dim);font-size:1.2vw}
+</style></head><body>
+
+<section class="slide on">
+  <div class="k">Los Devins · DevFest CDMX 2026 · Hackathon</div>
+  <h1>Que nadie pregunte<br>"¿a dónde voy?"</h1>
+  <p class="dim">Una guía de evento en una pantalla M5Stack Tab5: un archivo de datos, todas las pantallas al día.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Por qué</div>
+  <h2>Hoy lo vivimos</h2>
+  <ul>
+    <li>El registro con QR fue rápido. <b>El problema vino después.</b></li>
+    <li>Primero pulsera, luego fila, afuera y con frío. Gente formada <b>sin registrarse</b> tuvo que salirse y <b>la apertura se retrasó</b>.</li>
+    <li>Las salas de taller y el hackathon se anunciaron rápido en el escenario: <b>nadie sabía a dónde ir</b>.</li>
+    <li>Y el staff tampoco: <b>cada quien tenía información distinta</b>.</li>
+  </ul>
+  <p style="color:var(--amber)">El problema no fue el registro. Fue que el staff no tenía una sola fuente de verdad.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Qué</div>
+  <h2>Seis pantallas y un aviso</h2>
+  <div class="grid">
+    <div class="card"><h3>Ahora</h3><p>Qué pasa en cada sala en este momento y qué sigue.</p></div>
+    <div class="card"><h3>Mapa</h3><p>Esquema del campus. Toca la sala y se ilumina su edificio. "AQUÍ".</p></div>
+    <div class="card"><h3>Agenda</h3><p>Todas las charlas con hora, sala y ponente.</p></div>
+    <div class="card"><h3>FAQ</h3><p>¿Primero registro o fila? ¿Dónde es el taller? Baños, comida, enfermería.</p></div>
+    <div class="card"><h3>Llegada</h3><p>Checklist: QR → pulsera → fila → sala.</p></div>
+    <div class="card"><h3>Staff</h3><p>Estado de cada sala: abierto, lleno, retraso. Quién atiende dónde.</p></div>
+  </div>
+  <p class="dim">+ banner de avisos en todas las pantallas: "Taller NFC se movió a Sala 2".</p>
+</section>
+
+<section class="slide">
+  <div class="k">Qué · en el dispositivo</div>
+  <h2>Funcionando en la Tab5</h2>
+  <img src="img/tab5-ahora.jpg" alt="Pantalla Ahora en la Tab5">
+</section>
+
+<section class="slide">
+  <div class="k">Cómo</div>
+  <h2>Un JSON, todas las pantallas</h2>
+  <div class="flow">
+    <div class="box">Organizador edita<br><code>data/event.json</code></div><span class="arrow">→</span>
+    <div class="box">GitHub</div><span class="arrow">→</span>
+    <div class="box">Cada Tab5 lo baja<br>cada 60 s (HTTPS)</div><span class="arrow">→</span>
+    <div class="box">LVGL redibuja<br>Ahora · Mapa · Avisos</div>
+  </div>
+  <ul>
+    <li>Hardware: M5Stack Tab5 (ESP32-P4, 5" 1280×720 táctil). Firmware ESP-IDF 6 + LVGL 9.</li>
+    <li>Sin red: usa la copia integrada. JSON roto: se queda el último bueno.</li>
+    <li>Construido con spec primero: <code>SPEC-001-mvp.md</code> (alcance, datos, casos borde, criterios).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="k">Cómo · lo que hicimos en 1 hora</div>
+  <h2>Spec → código → dispositivo</h2>
+  <ul>
+    <li><b>SPEC-001</b> con alcance y lo que queda fuera.</li>
+    <li><b>Datos reales</b> de hoy: 5 salas, 20 charlas, FAQ, checklist.</li>
+    <li><b>App LVGL</b> de ~330 líneas, compilada a la primera, flasheada y verificada en el dispositivo.</li>
+    <li>Todo en el repo: código, datos, bitácora y esta presentación.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="k">Siguiente</div>
+  <h2>Lo que sigue</h2>
+  <ul>
+    <li><b>Modo staff</b> con PIN: cambiar estado de sala desde la pantalla.</li>
+    <li><b>Botón en cada puerta</b> (lleno / abierto) que actualiza a todos.</li>
+    <li><b>Pregunta por voz</b>: "¿dónde es el hackathon?" con Gemini.</li>
+    <li><b>QR en pantalla</b>: la misma guía en tu teléfono.</li>
+  </ul>
+  <p style="color:var(--amber)">Un JSON. Todas las pantallas al día. Nadie pregunta "¿a dónde voy?".</p>
+</section>
+
+<div class="nav">← → para navegar</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));S[i].classList.add('on');}
+document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);});
+document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+</script>
+</body></html>

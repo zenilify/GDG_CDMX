@@ -1,3 +1,13 @@
-# GDG CDMX Hackathon
+# GDG CDMX Hackathon · Los Devins
+Desarrollar un producto usando Devin AI de Cognition
 
-Team project for the GDG CDMX hackathon.
+## Guía de evento en Tab5 (DevFest CDMX 2026)
+
+Una pantalla para que **staff y visitantes** sepan a dónde ir: Ahora / Mapa / Agenda / FAQ / Llegada / Staff, con avisos en vivo. Todas las pantallas leen **un solo archivo**: [`data/event.json`](data/event.json). Edítalo aquí en GitHub y cada Tab5 se actualiza.
+
+- Especificación: [SPEC-001-mvp.md](SPEC-001-mvp.md)
+- Bitácora: [LOG.md](LOG.md)
+- Presentación (por qué, qué, cómo): [docs/pitch.html](docs/pitch.html)
+- Firmware (módulo LVGL): [firmware/](firmware/)
+
+![Tab5, pantalla Ahora](docs/img/tab5-ahora.jpg)

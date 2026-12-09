@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<title>DevFest CDMX 2026 · ¿A dónde voy?</title>
+<style>
+  :root{--bg:#0B0F14;--panel:#151C25;--line:#263241;--pink:#EC4899;--amber:#F59E0B;--green:#22C55E;--text:#E6EDF3;--muted:#8B98A9}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 6px}
+  .top h1{margin:0;font-size:19px}
+  .top h1 b{color:var(--pink)}
+  #clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:16px}
+  #banner{display:none;margin:0 12px 8px;padding:10px 12px;border-radius:10px;background:var(--amber);color:#111;font-weight:600}
+  nav{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 16px system-ui,sans-serif}
+  nav button.on{background:var(--pink);border-color:var(--pink)}
+  main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+  section{display:none}section.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .where{color:var(--muted);font-size:14px;margin-bottom:8px}
+  .pill{font-size:13px;padding:3px 10px;border-radius:12px;font-weight:700;white-space:nowrap}
+  .open{background:rgba(34,197,94,.18);color:var(--green)}
+  .full{background:rgba(236,72,153,.2);color:var(--pink)}
+  .delayed{background:rgba(245,158,11,.2);color:var(--amber)}
+  .row{display:flex;gap:10px;padding:6px 0}
+  .lbl{min-width:78px;font-size:13px;font-weight:700;text-transform:uppercase;color:var(--muted);padding-top:2px}
+  .now .lbl{color:var(--green)}
+  .now .t{color:var(--green);font-weight:600}
+  .sp{color:var(--muted);font-size:14px}
+  .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+  .ag{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ag.live{background:rgba(34,197,94,.08)}
+  .ag.past{opacity:.45}
+  .ag .rm{color:var(--pink);font-size:13px;font-weight:700}
+  details.card{padding:0}
+  details summary{list-style:none;cursor:pointer;padding:16px 14px;font-weight:600;min-height:52px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";float:right;color:var(--pink);font-size:22px;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin:0;padding:0 14px 16px;color:#c8d3de}
+  .ck{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 14px;cursor:pointer}
+  .ck input{width:28px;height:28px;accent-color:var(--green);flex:none}
+  .ck.done span{text-decoration:line-through;color:var(--muted)}
+  .rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .rooms button{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 15px system-ui,sans-serif}
+  .rooms button.on{background:var(--pink);border-color:var(--pink)}
+  svg{width:100%;height:auto;display:block}
+  .b rect{fill:var(--panel);stroke:var(--line);stroke-width:2}
+  .b.on rect{fill:var(--pink);stroke:var(--text)}
+  .b text{fill:var(--text);font:600 17px system-ui,sans-serif;text-anchor:middle}
+  .here rect{fill:var(--amber)}.here text{fill:#111;font:800 15px system-ui,sans-serif;text-anchor:middle}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:10px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1><b>DevFest</b> CDMX 2026</h1><span id="clock">--:--</span></div>
+  <div id="banner"></div>
+  <nav id="nav">
+    <button data-s="ahora" class="on">Ahora</button>
+    <button data-s="agenda">Agenda</button>
+    <button data-s="mapa">Mapa</button>
+    <button data-s="faq">FAQ</button>
+    <button data-s="llegada">Llegada</button>
+  </nav>
+</header>
+<main>
+  <section id="ahora" class="on"></section>
+  <section id="agenda"><div class="card" style="padding:0" id="aglist"></div></section>
+  <section id="mapa"><div class="rooms" id="roombtns"></div><div class="card" style="padding:8px"><svg id="map"></svg></div><p class="muted" id="mapinfo">Toca una sala para ver su edificio.</p></section>
+  <section id="faq"></section>
+  <section id="llegada"></section>
+</main>
+<footer id="foot"></footer>
+
+<!-- Copia integrada de data/event.json (respaldo si no hay red). Se regenera con web/embed_data.py -->
+<script id="fallback" type="application/json">
+/*EVENT_JSON_START*/{"event":"DevFest 2026 · Ciudad de México","venue":"Tec de Monterrey, Campus CDMX · Tlalpan","updated":"13:30","announcement":"Bienvenidos a DevFest CDMX. Talleres en Sala 1 y Sala 2; hackathon en la arena.","here":"plaza","rooms":[{"id":"carpa","name":"Carpa General","where":"Plaza Tec (confirmar)","map":"plaza","status":"open"},{"id":"sala1","name":"Workshop Sala 1","where":"Aulas II (confirmar)","map":"aulas2","status":"open"},{"id":"sala2","name":"Workshop Sala 2","where":"Aulas I (confirmar)","map":"aulas1","status":"open"},{"id":"hack","name":"Hackathon arena","where":"CEDETEC (confirmar)","map":"cedetec","status":"full"},{"id":"registro","name":"Registro y pulseras","where":"Acceso Periférico (confirmar)","map":"acceso","status":"open"}],"talks":[{"start":"08:00","end":"09:00","room":"registro","title":"Registro y acreditación","speaker":"Staff"},{"start":"09:00","end":"09:15","room":"carpa","title":"Bienvenida DevFest","speaker":"GDG CDMX, GDG Cloud MX, GDG IPN"},{"start":"09:15","end":"10:00","room":"carpa","title":"Keynote de apertura","speaker":"Aja Hammerly"},{"start":"10:00","end":"10:40","room":"carpa","title":"When AI Becomes the Attacker","speaker":"Itza Zujuy Blanco"},{"start":"10:40","end":"11:20","room":"carpa","title":"Del LLM al Científico Digital","speaker":"Carolina Bernal"},{"start":"11:20","end":"12:00","room":"carpa","title":"Tu empresa no está adoptando AI","speaker":"Raúl Amador"},{"start":"12:00","end":"12:40","room":"carpa","title":"Agentic RAG con Gemma 4 y ADK","speaker":"Omar Sosa"},{"start":"12:40","end":"13:20","room":"carpa","title":"Stop Vibe Coding, Start Spec Coding","speaker":"Carlos E. Sánchez"},{"start":"13:20","end":"14:00","room":"carpa","title":"Interfaces que entienden lo que queremos hacer","speaker":"Agustín Barrientos"},{"start":"12:00","end":"15:30","room":"hack","title":"Hackathon: MVP con Devin","speaker":"Kike Díaz · AI Club Condesa"},{"start":"14:00","end":"15:00","room":"carpa","title":"Break y networking","speaker":""},{"start":"15:00","end":"15:40","room":"carpa","title":"Data, optimización y FinOps en la era de la AI","speaker":"Bárbara Gaspar"},{"start":"15:00","end":"16:00","room":"sala1","title":"Taller: Wearables NFC","speaker":"(confirmar)"},{"start":"15:40","end":"16:20","room":"carpa","title":"Apps Script a escala global","speaker":"Luisa Jaimes"},{"start":"16:20","end":"17:00","room":"carpa","title":"Agentes inteligentes con Google Cloud","speaker":"Nicolás Lecaros"},{"start":"17:00","end":"17:40","room":"carpa","title":"Introducción a la computación cuántica","speaker":"Salvador Venegas"},{"start":"17:40","end":"17:55","room":"carpa","title":"El mundo es de los que se atreven","speaker":"Fernanda Osorio"},{"start":"17:55","end":"18:10","room":"carpa","title":"LUMINA: hardware que florece","speaker":"Monserrat Tapia"},{"start":"18:50","end":"19:05","room":"carpa","title":"Clausura y agradecimientos","speaker":"Comité organizador"},{"start":"19:50","end":"21:00","room":"carpa","title":"Posada y convivencia","speaker":"DJ"}],"checklist":[{"t":"Ten tu QR de registro a la mano (correo de confirmación)"},{"t":"1. Ve PRIMERO a Registro: recoges tu pulsera"},{"t":"2. Después fórmate en la fila de entrada (con pulsera)"},{"t":"3. Revisa en 'Ahora' a qué sala ir"},{"t":"Trae chamarra: la fila es al aire libre"}],"faq":[{"q":"¿Primero registro o fila?","a":"Primero Registro (pulsera), después la fila. Sin pulsera no entras."},{"q":"¿Dónde son los talleres?","a":"Workshop Sala 1 y Sala 2. Ve a 'Mapa' y toca la sala."},{"q":"¿Dónde es el hackathon?","a":"En la arena del hackathon. Ve a 'Mapa' > Hackathon."},{"q":"¿Hay Wi-Fi?","a":"Pregunta al staff de Registro. Si está saturado, usa datos."},{"q":"¿Baños y comida?","a":"Cafeterías en Aulas I, Aulas II y Edificio de Servicios."},{"q":"¿Primeros auxilios?","a":"Enfermería en el Edificio de Servicios (cruz roja en el mapa)."},{"q":"¿Objetos perdidos?","a":"Llévalos o búscalos en Registro."}],"staff":[{"area":"Registro","who":"Equipo de registro","contact":"Mesa de registro"},{"area":"Carpa General","who":"Host de escenario","contact":"Backstage"},{"area":"Talleres","who":"Voluntario por sala","contact":"Puerta de cada sala"},{"area":"Hackathon","who":"Mentores","contact":"Arena"}]}/*EVENT_JSON_END*/
+</script>
+<script>
+"use strict";
+const TZ = "America/Mexico_City";
+const SOURCES = ["../data/event.json",
+  "https://raw.githubusercontent.com/zenilify/GDG_CDMX/main/data/event.json"];
+// Building layout from firmware/main/event.c (landscape 1000x390), rotated to portrait for phones.
+const B = [
+  ["aulas1","Aulas I",190,40,210,60],["plaza","Plaza Tec",420,40,130,60],["aulas2","Aulas II",570,40,250,60],
+  ["cenote","Cenote",190,150,150,90],["biblio","BiblioTEC",370,140,140,90],["cedetec","CEDETEC",370,250,170,100],
+  ["life","LiFE Rooms",700,130,160,60],["servicios","Edif. Servicios",660,210,330,120],
+  ["central","Central Plant",100,290,80,60],["aulas3","Aulas III",0,280,70,80],["acceso","Acceso / Registro",820,345,170,36]
+];
+const STATUS = {open:["Abierto","open"], full:["Lleno","full"], delayed:["Retraso","delayed"]};
+let D = null, src = "integrado", selRoom = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins = hm => { const m = /^(\d{1,2}):(\d{2})$/.exec(hm || ""); return m ? (+m[1]) * 60 + (+m[2]) : NaN; };
+function nowHM(){
+  const p = new Intl.DateTimeFormat("es-MX",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const h = p.find(x=>x.type==="hour").value, m = p.find(x=>x.type==="minute").value;
+  return h + ":" + m;
+}
+const valid = d => d && Array.isArray(d.talks) && Array.isArray(d.rooms);
+
+async function load(){
+  for (const url of SOURCES){
+    try{
+      const r = await fetch(url + "?t=" + Date.now(), {cache:"no-store"});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (valid(j)){ D = j; src = url.startsWith("http") ? "GitHub " + nowHM() : "repo " + nowHM(); return; }
+    }catch(e){}
+  }
+  if (!D){
+    try{
+      const raw = $("#fallback").textContent.replace(/\/\*EVENT_JSON_(START|END)\*\//g,"");
+      const j = JSON.parse(raw); if (valid(j)){ D = j; src = "integrado"; }
+    }catch(e){}
+  }
+}
+
+function roomName(id){ const r = (D.rooms||[]).find(x=>x.id===id); return r ? r.name : id; }
+function talkLine(t){ return `<div class="t">${esc(t.title)}</div><div class="sp"><span class="tm">${esc(t.start)}–${esc(t.end)}</span>${t.speaker ? " · " + esc(t.speaker) : ""}</div>`; }
+
+function renderAhora(){
+  const n = mins(nowHM());
+  const out = (D.rooms||[]).map(r=>{
+    const ts = (D.talks||[]).filter(t=>t.room===r.id).sort((a,b)=>mins(a.start)-mins(b.start));
+    const cur = ts.find(t=>mins(t.start)<=n && n<mins(t.end));
+    const nxt = ts.find(t=>mins(t.start)>n);
+    const st = STATUS[r.status] || null;
+    return `<div class="card"><h3>${esc(r.name)}${st?`<span class="pill ${st[1]}">${st[0]}</span>`:""}</h3>
+      <div class="where">${esc(r.where||"")}</div>
+      <div class="row now"><div class="lbl">Ahora</div><div>${cur?talkLine(cur):'<span class="muted">—</span>'}</div></div>
+      <div class="row"><div class="lbl">Siguiente</div><div>${nxt?talkLine(nxt):'<span class="muted">—</span>'}</div></div></div>`;
+  }).join("");
+  $("#ahora").innerHTML = out || '<p class="muted">Sin salas.</p>';
+}
+function renderAgenda(){
+  const n = mins(nowHM());
+  const ts = [...(D.talks||[])].sort((a,b)=>mins(a.start)-mins(b.start) || String(a.room).localeCompare(b.room));
+  $("#aglist").innerHTML = ts.map(t=>{
+    const cls = mins(t.end)<=n ? "past" : (mins(t.start)<=n ? "live" : "");
+    return `<div class="ag ${cls}"><div class="tm">${esc(t.start)}–${esc(t.end)}<div class="rm">${esc(roomName(t.room))}</div></div>
+      <div><div>${esc(t.title)}</div>${t.speaker?`<div class="sp">${esc(t.speaker)}</div>`:""}</div></div>`;
+  }).join("");
+}
+function renderFaq(){
+  $("#faq").innerHTML = (D.faq||[]).map(f=>`<details class="card"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+}
+function renderLlegada(){
+  let saved = {}; try{ saved = JSON.parse(localStorage.getItem("devfest-ck")||"{}"); }catch(e){}
+  $("#llegada").innerHTML = '<div class="card" style="padding:4px 0">' + (D.checklist||[]).map((c,i)=>
+    `<label class="ck${saved[i]?" done":""}"><input type="checkbox" data-i="${i}"${saved[i]?" checked":""}><span>${esc(c.t)}</span></label>`).join("") + "</div>";
+  $("#llegada").querySelectorAll("input").forEach(el=>el.addEventListener("change",e=>{
+    saved[e.target.dataset.i] = e.target.checked; e.target.parentElement.classList.toggle("done", e.target.checked);
+    try{ localStorage.setItem("devfest-ck", JSON.stringify(saved)); }catch(_){}
+  }));
+}
+function renderMap(){
+  const W = 390, H = 1000, hl = selRoom ? ((D.rooms||[]).find(r=>r.id===selRoom)||{}).map : null;
+  let s = "";
+  for (const [id,name,x,y,w,h] of B){
+    const nx = W - (y + h), ny = x, nw = h, nh = w;           // rotate 90° clockwise
+    const words = name.split(" "), cx = nx + nw/2, cy = ny + nh/2 - (words.length-1)*10 + 6;
+    s += `<g class="b${id===hl?" on":""}" data-b="${id}"><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" rx="8"/>` +
+         `<text x="${cx}" y="${cy}">${words.map((wd,i)=>`<tspan x="${cx}" dy="${i?20:0}">${esc(wd)}</tspan>`).join("")}</text></g>`;
+    if (id === D.here) s += `<g class="here"><rect x="${cx-34}" y="${ny+nh-14}" width="68" height="26" rx="13"/><text x="${cx}" y="${ny+nh+4}">AQUÍ</text></g>`;
+  }
+  const svg = $("#map"); svg.setAttribute("viewBox", `0 -10 ${W} ${H+30}`); svg.innerHTML = s;
+  $("#roombtns").innerHTML = (D.rooms||[]).map(r=>`<button data-r="${esc(r.id)}" class="${r.id===selRoom?"on":""}">${esc(r.name)}</button>`).join("");
+  $("#roombtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{ selRoom = selRoom===b.dataset.r ? null : b.dataset.r; renderMap(); });
+  const r = (D.rooms||[]).find(x=>x.id===selRoom);
+  const known = r && B.some(b=>b[0]===r.map);
+  $("#mapinfo").textContent = r ? `${r.name}: ${r.where||""}${known?"":" (edificio no está en el mapa)"}` : "Toca una sala para ver su edificio. AQUÍ = punto de información.";
+}
+function render(){
+  if (!D){ $("#ahora").innerHTML = '<p class="muted">No se pudieron cargar los datos.</p>'; return; }
+  $("#clock").textContent = nowHM();
+  const b = $("#banner"); if (D.announcement){ b.textContent = D.announcement; b.style.display = "block"; } else b.style.display = "none";
+  renderAhora(); renderAgenda(); renderFaq(); renderMap();
+  $("#foot").textContent = `${D.venue||""} · actualizado ${D.updated||"—"} · datos: ${src}`;
+}
+$("#nav").addEventListener("click", e=>{
+  const s = e.target.dataset && e.target.dataset.s; if (!s) return;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.s===s));
+  document.querySelectorAll("main section").forEach(x=>x.classList.toggle("on", x.id===s));
+  window.scrollTo(0,0);
+});
+(async()=>{
+  await load(); render(); if (D) renderLlegada();
+  setInterval(()=>{ if (D){ $("#clock").textContent = nowHM(); renderAhora(); renderAgenda(); } }, 30000);
+  setInterval(async()=>{ const before = JSON.stringify(D); await load(); if (JSON.stringify(D)!==before) render(); }, 120000);
+})();
+</script>
+</body>
+</html>
