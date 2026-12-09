@@ -1,0 +1,54 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.kick{position:absolute;left:192px;top:80px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+#vp-t{position:absolute;left:192px;top:140px;font-size:64px;font-weight:900;letter-spacing:-0.03em}
+.vp-step{position:absolute;top:300px;height:120px;border-radius:16px;background:#151C25;border:2px solid #243041;padding:20px 26px;font-size:32px;font-weight:600;line-height:1.25;display:flex;align-items:center}
+.vp-arr{position:absolute;top:333px;font-size:44px;font-weight:800;color:#EC4899}
+#vp-pass{position:absolute;left:192px;top:500px;width:640px;height:330px;border-radius:28px;background:linear-gradient(135deg,#2a2210,#120f08);border:4px solid #F59E0B;padding:36px 40px}
+#vp-pass b{display:block;font-size:96px;font-weight:900;letter-spacing:-0.02em;color:#F59E0B;line-height:1}
+#vp-pass span{display:block;font-size:34px;font-weight:700;margin-top:18px}
+#vp-pass small{display:block;font-size:28px;color:#8B98A5;margin-top:44px}
+.vp-perk{position:absolute;left:920px;font-size:40px;font-weight:800;padding:18px 30px;border-radius:999px;background:#151C25;border:2px solid #F59E0B;color:#F59E0B}
+#vp-note{position:absolute;left:192px;bottom:110px;font-size:32px;color:#8B98A5}
+
+  </style>
+  <div id="root" data-composition-id="vip" data-width="1920" data-height="1080">
+
+    <div id="vp-k" class="kick clip" data-start="0" data-duration="5">Reto Tangem · acceso VIP</div>
+    <h2 id="vp-t" class="clip" data-start="0" data-duration="5">Tu wallet Tangem es tu pase VIP</h2>
+
+    <div id="vp-s1" class="vp-step clip" data-start="0" data-duration="5" style="left:192px;width:330px">Acercas tu<br>tarjeta Tangem</div>
+    <div id="vp-a1" class="vp-arr clip" data-start="0" data-duration="5" style="left:545px">→</div>
+    <div id="vp-s2" class="vp-step clip" data-start="0" data-duration="5" style="left:610px;width:390px">La tarjeta firma<br>un reto de OnStage</div>
+    <div id="vp-a2" class="vp-arr clip" data-start="0" data-duration="5" style="left:1023px">→</div>
+    <div id="vp-s3" class="vp-step clip" data-start="0" data-duration="5" style="left:1088px;width:640px">OnStage la verifica con tu<br>dirección pública en blockchain</div>
+
+    <div id="vp-pass" class="clip" data-start="0" data-duration="5"><b>VIP</b><span>Dirección verificada ✓</span><small>Sin cuenta, sin contraseña, sin datos personales</small></div>
+
+    <div id="vp-p1" class="vp-perk clip" data-start="0" data-duration="5" style="top:520px">✓ Fila rápida en registro</div>
+    <div id="vp-p2" class="vp-perk clip" data-start="0" data-duration="5" style="top:630px">✓ Lugar reservado en el taller</div>
+    <div id="vp-p3" class="vp-perk clip" data-start="0" data-duration="5" style="top:740px">✓ Regalos de patrocinadores</div>
+
+    <div id="vp-note" class="clip" data-start="0" data-duration="5">Propuesta con Tangem, por validar: todavía no está construido.</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(["#vp-k","#vp-t"],{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0);
+    tl.fromTo("#vp-s1",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},0.4);
+    tl.fromTo("#vp-a1",{opacity:0,x:-15},{opacity:1,x:0,duration:0.25},0.75);
+    tl.fromTo("#vp-s2",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},0.9);
+    tl.fromTo("#vp-a2",{opacity:0,x:-15},{opacity:1,x:0,duration:0.25},1.25);
+    tl.fromTo("#vp-s3",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},1.4);
+    tl.fromTo("#vp-pass",{opacity:0,scale:0.7},{opacity:1,scale:1,duration:0.5,ease:"back.out(1.7)"},2.0);
+    tl.fromTo("#vp-p1",{opacity:0,x:30},{opacity:1,x:0,duration:0.35,ease:"back.out(1.6)"},2.5);
+    tl.fromTo("#vp-p2",{opacity:0,x:30},{opacity:1,x:0,duration:0.35,ease:"back.out(1.6)"},2.8);
+    tl.fromTo("#vp-p3",{opacity:0,x:30},{opacity:1,x:0,duration:0.35,ease:"back.out(1.6)"},3.1);
+    tl.fromTo("#vp-note",{opacity:0},{opacity:1,duration:0.4},2.2);
+
+    window.__timelines["vip"] = tl;
+  </script>
+</template>
