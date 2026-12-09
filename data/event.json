@@ -1,8 +1,8 @@
 {
   "event": "DevFest 2026 · Ciudad de México",
   "venue": "Tec de Monterrey, Campus CDMX · Tlalpan",
-  "updated": "13:30",
-  "announcement": "Bienvenidos a DevFest CDMX. Talleres en Sala 1 y Sala 2; hackathon en la arena.",
+  "updated": "15:00",
+  "announcement": "Bienvenidos a DevFest CDMX. Talleres en el salón 102 y el salón 131; hackathon en la arena.",
   "here": "plaza",
   "rooms": [
     {
@@ -14,15 +14,15 @@
     },
     {
       "id": "sala1",
-      "name": "Workshop Sala 1",
-      "where": "Aulas II (confirmar)",
+      "name": "Salón 102",
+      "where": "Aulas II, salón 102 (ejemplo)",
       "map": "aulas2",
       "status": "open"
     },
     {
       "id": "sala2",
-      "name": "Workshop Sala 2",
-      "where": "Aulas I (confirmar)",
+      "name": "Salón 131",
+      "where": "Aulas I, salón 131 (ejemplo)",
       "map": "aulas1",
       "status": "open"
     },
@@ -134,6 +134,13 @@
       "speaker": "(confirmar)"
     },
     {
+      "start": "16:00",
+      "end": "17:00",
+      "room": "sala2",
+      "title": "Taller (ejemplo): guía de evento en Tab5",
+      "speaker": "Los Devins"
+    },
+    {
       "start": "15:40",
       "end": "16:20",
       "room": "carpa",
@@ -207,7 +214,7 @@
     },
     {
       "q": "¿Dónde son los talleres?",
-      "a": "Workshop Sala 1 y Sala 2. Ve a 'Mapa' y toca la sala."
+      "a": "Workshop salón 102 y salón 131. Ve a 'Mapa' y toca la sala."
     },
     {
       "q": "¿Dónde es el hackathon?",
