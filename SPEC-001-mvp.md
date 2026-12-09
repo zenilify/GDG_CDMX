@@ -1,4 +1,4 @@
-# SPEC-001 — Guía de evento en Tab5 (MVP)
+# SPEC-001 — OnStage: guía de evento en Tab5 (MVP)
 
 **Equipo:** Los Devins · **Evento:** DevFest 2026 CDMX, hackathon (9 dic 2026) · **Estado:** MVP funcionando en el dispositivo
 

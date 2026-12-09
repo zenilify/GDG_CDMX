@@ -1,4 +1,4 @@
-// "Evento" — DevFest event guide (Los Devins hackathon, 9 Dec 2026). SPEC-001-mvp.md.
+// "OnStage" — DevFest event guide (Los Devins hackathon, 9 Dec 2026). SPEC-001-mvp.md.
 // Data = one JSON (rooms, talks, faq, checklist, staff, announcement). Built-in copy (assets/event.json), then
 // refreshed every 60 s from the team repo on GitHub so organizers update every Tab5 by editing one file.
 #include "notes.h"
@@ -276,7 +276,7 @@ void event_app_open(void)
 {
     if (!s_scr) {
         s_json = strdup(ev_json_start);
-        lv_obj_t *body = app_frame(&s_scr, "Evento  ·  DevFest CDMX  ·  guía", C_PINK);
+        lv_obj_t *body = app_frame(&s_scr, "OnStage  ·  DevFest CDMX", C_PINK);
         lv_obj_remove_flag(body, LV_OBJ_FLAG_SCROLLABLE);
         s_banner = lv_obj_create(body); plain(s_banner, C_AMBER);
         lv_obj_set_size(s_banner, LV_PCT(100), 46); lv_obj_set_style_radius(s_banner, 10, 0);

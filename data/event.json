@@ -1,5 +1,5 @@
 {
-  "event": "DevFest 2026 · Ciudad de México",
+  "event": "OnStage · DevFest 2026 · Ciudad de México",
   "venue": "Tec de Monterrey, Campus CDMX · Tlalpan",
   "updated": "15:00",
   "announcement": "Bienvenidos a DevFest CDMX. Talleres en el salón 102 y el salón 131; hackathon en la arena.",
@@ -137,7 +137,7 @@
       "start": "16:00",
       "end": "17:00",
       "room": "sala2",
-      "title": "Taller (ejemplo): guía de evento en Tab5",
+      "title": "Taller (ejemplo): OnStage en Tab5",
       "speaker": "Los Devins"
     },
     {

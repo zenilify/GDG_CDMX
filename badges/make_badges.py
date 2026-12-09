@@ -77,7 +77,7 @@ def draw_badge(c, x, y, person, qr_reader):
     c.setFillColorRGB(*[v / 255 for v in DARK]); c.setFont("Helvetica-Bold", 13)
     c.drawCentredString(x + BW / 2, y + 0.75 * cm, CTA)
     c.setFont("Helvetica", 7); c.setFillColorRGB(0.4, 0.4, 0.4)
-    c.drawCentredString(x + BW / 2, y + 0.35 * cm, "Guía del evento · Los Devins")
+    c.drawCentredString(x + BW / 2, y + 0.35 * cm, "OnStage · Los Devins")
 
 
 def cut_lines(c, xs, ys):
@@ -137,7 +137,7 @@ def make_png(person, qr, out, dpi=300):
     qs = px(QS_CM)
     im.paste(qr.resize((qs, qs), Image.NEAREST), ((W - qs) // 2, H - px(1.3) - qs))
     d.text((W // 2, H - px(0.85)), CTA, font=font(px(0.46)), fill=DARK, anchor="mm")
-    d.text((W // 2, H - px(0.4)), "Guía del evento · Los Devins", font=font(px(0.25), False), fill=(100, 100, 100), anchor="mm")
+    d.text((W // 2, H - px(0.4)), "OnStage · Los Devins", font=font(px(0.25), False), fill=(100, 100, 100), anchor="mm")
     d.rectangle([0, 0, W - 1, H - 1], outline=(170, 170, 170), width=2)
     im.save(out, dpi=(dpi, dpi))
 

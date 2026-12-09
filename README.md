@@ -3,7 +3,7 @@
 
 Desarrollar un producto usando Devin AI de Cognition
 
-## Guía de evento en Tab5 (DevFest CDMX 2026)
+## OnStage: Tab5, gafetes QR y teléfono (DevFest CDMX 2026)
 
 Una pantalla para que **staff y visitantes** sepan a dónde ir: Ahora / Mapa / Agenda / FAQ / Llegada / Staff, con avisos en vivo. Todas las pantallas leen **un solo archivo**: [`data/event.json`](data/event.json). Edítalo aquí en GitHub y cada Tab5 se actualiza.
 
