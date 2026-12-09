@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Los Devins · Cómo lo desplegamos para un organizador</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0B0F14;--panel:#151C25;--line:#243041;--text:#E6EDF3;--dim:#8B98A5;--pink:#EC4899;--amber:#F59E0B;--green:#22C55E;--teal:#14B8A6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.slide{display:none;width:100vw;height:100vh;padding:6vh 7vw;flex-direction:column;justify-content:center}
+.slide.on{display:flex}
+h1{font-size:6vw;margin:0 0 2vh;line-height:1.05}h2{font-size:3.6vw;margin:0 0 3vh}
+.k{color:var(--pink);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.6vw;margin-bottom:1.5vh}
+p,li{font-size:2.1vw;line-height:1.45;color:var(--text)}li{margin:.6vh 0}.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.card{background:var(--panel);border-radius:16px;padding:2.4vh 1.6vw;border-top:6px solid var(--pink)}
+.card h3{margin:0 0 1vh;font-size:2vw}.card p{font-size:1.6vw;margin:0;color:var(--dim)}
+.flow{display:flex;align-items:center;gap:1.2vw;flex-wrap:wrap;font-size:2vw}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:1.4vh 1.2vw}
+.arrow{color:var(--pink);font-size:2.6vw}
+img{max-height:58vh;max-width:100%;border-radius:12px;border:2px solid var(--line)}
+code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
+.nav{position:fixed;bottom:2vh;right:3vw;color:var(--dim);font-size:1.2vw}
+.tbl{width:100%;border-collapse:collapse;font-size:1.7vw}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:1.1vh .8vw;text-align:left}.tbl th{color:var(--dim);font-weight:600}
+.big{font-size:4.2vw;font-weight:800;color:var(--pink)}.note{font-size:1.3vw;color:var(--dim)}
+</style></head><body>
+
+
+<section class="slide on">
+  <div class="k">Los Devins · DevFest CDMX 2026 · Despliegue</div>
+  <h1>De un JSON a todo<br>un evento en 1 día</h1>
+  <p class="dim">Cómo un organizador pone la guía en pantallas, gafetes y teléfonos.</p>
+</section>
+
+<section class="slide">
+  <div class="k">El kit</div>
+  <h2>Tres piezas, una sola fuente de datos</h2>
+  <div class="grid">
+    <div class="card"><h3>Pantallas Tab5</h3><p>Una por entrada, registro y sala. Muestran Ahora, Mapa, Agenda, FAQ, Llegada y Staff.</p></div>
+    <div class="card"><h3>Gafetes QR</h3><p>Cada organizador lleva su nombre, su rol y un QR. El visitante lo escanea y tiene la guía.</p></div>
+    <div class="card"><h3>Guía en el teléfono</h3><p>La misma información más un recorrido con fotos. Sin app que instalar.</p></div>
+  </div>
+  <p style="color:var(--amber)">Las tres leen el mismo <code>event.json</code>. Un cambio, todas al día.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Cómo se despliega</div>
+  <h2>Cinco pasos</h2>
+  <div class="flow">
+    <div class="box"><b>1</b> Copiar la plantilla del repo</div><span class="arrow">→</span>
+    <div class="box"><b>2</b> Llenar salas, agenda, FAQ</div><span class="arrow">→</span>
+    <div class="box"><b>3</b> Activar GitHub Pages</div><span class="arrow">→</span>
+    <div class="box"><b>4</b> Imprimir gafetes</div><span class="arrow">→</span>
+    <div class="box"><b>5</b> Prender las Tab5 en el Wi-Fi</div>
+  </div>
+  <ul>
+    <li>Pasos 1–4: <b>una tarde</b>, sin programar. Los gafetes salen de un script con la lista de staff.</li>
+    <li>Paso 5: las Tab5 llegan con el firmware cargado; solo se configura la red del lugar.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="k">El día del evento</div>
+  <h2>El staff no improvisa</h2>
+  <ul>
+    <li><b>Sala llena o con retraso:</b> se cambia el estado en el JSON y cambia en todas las pantallas.</li>
+    <li><b>Aviso urgente</b> ("el taller NFC se movió a Sala 2"): banner en todas las pantallas y teléfonos.</li>
+    <li><b>Sin red:</b> cada pantalla sigue con la última copia buena.</li>
+    <li><b>Llegada:</b> el checklist QR → pulsera → fila evita lo que pasó hoy: gente formada sin registrarse.</li>
+  </ul>
+  <p class="note">Hoy los cambios tardan unos minutos (caché de GitHub). Siguiente versión: actualización inmediata.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Costo</div>
+  <h2>Lo que cuesta montarlo</h2>
+  <table class="tbl">
+    <tr><th>Concepto</th><th>Costo</th></tr>
+    <tr><td>M5Stack Tab5 (pantalla 5", ESP32-P4)</td><td>≈ USD 55–60 c/u (precio de lanzamiento)</td></tr>
+    <tr><td>Guía en el teléfono + hosting</td><td>USD 0 (GitHub Pages)</td></tr>
+    <tr><td>Gafetes</td><td>Impresión en papel o cartulina + porta-gafete</td></tr>
+    <tr><td>Evento mediano: 5 pantallas (registro, carpa, 2 salas, hackathon)</td><td>≈ USD 275–300 en hardware, reutilizable</td></tr>
+  </table>
+  <p class="note">Precio de lanzamiento de M5Stack (mayo 2025); distribuidores como DigiKey listan desde USD 55 sin batería. Puede variar.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Modelo</div>
+  <h2>Cómo lo ofrecemos (propuesta)</h2>
+  <div class="grid">
+    <div class="card"><h3>Abierto</h3><p>Guía en el teléfono + gafetes QR. Gratis, plantilla en GitHub.</p></div>
+    <div class="card"><h3>Renta de kit</h3><p>Pantallas Tab5 listas por evento, se devuelven al terminar. El hardware se paga en pocos eventos.</p></div>
+    <div class="card"><h3>Pro</h3><p>Modo staff con PIN, actualización inmediata, preguntas por voz y métricas de visitantes.</p></div>
+  </div>
+  <p class="dim">Pago en tarjeta o en cripto con una wallet Tangem: el organizador aprueba el pago tocando su tarjeta.</p>
+</section>
+
+<section class="slide">
+  <div class="k">Siguiente</div>
+  <h2>Lo que sigue</h2>
+  <ul>
+    <li><b>Formulario</b> para editar el evento sin tocar JSON.</li>
+    <li><b>Botón por puerta</b> (lleno / abierto) que actualiza todas las pantallas.</li>
+    <li><b>Piloto</b> en el próximo evento de GDG CDMX.</li>
+  </ul>
+  <p style="color:var(--amber)">Un JSON. Todas las pantallas al día. Nadie pregunta "¿a dónde voy?".</p>
+</section>
+
+<div class="nav">← → para navegar</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function go(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));S[i].classList.add('on');}
+document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);});
+document.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+</script>
+</body></html>

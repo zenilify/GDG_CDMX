@@ -8,6 +8,7 @@ Una pantalla para que **staff y visitantes** sepan a dónde ir: Ahora / Mapa / A
 - Especificación: [SPEC-001-mvp.md](SPEC-001-mvp.md)
 - Bitácora: [LOG.md](LOG.md)
 - Presentación (por qué, qué, cómo): [docs/pitch.html](docs/pitch.html)
+- Presentación de despliegue para organizadores: [docs/deploy.html](https://zenilify.github.io/GDG_CDMX/docs/deploy.html)
 - Firmware (módulo LVGL): [firmware/](firmware/)
 
 ![Tab5, pantalla Ahora](docs/img/tab5-ahora.jpg)
