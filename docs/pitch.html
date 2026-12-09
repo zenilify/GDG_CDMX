@@ -17,6 +17,10 @@ p,li{font-size:2.1vw;line-height:1.45;color:var(--text)}li{margin:.6vh 0}.dim{co
 .arrow{color:var(--pink);font-size:2.6vw}
 img{max-height:58vh;max-width:100%;border-radius:12px;border:2px solid var(--line)}
 .slide>img{align-self:flex-start}
+.api{border-collapse:collapse;font-size:1.55vw;margin-bottom:2vh}
+.api th{text-align:left;color:var(--dim);font-weight:600;padding:.6vh 1.6vw .6vh 0;border-bottom:2px solid var(--line)}
+.api td{padding:.7vh 1.6vw .7vh 0;border-bottom:1px solid var(--line)}
+.api td:first-child{color:var(--teal);font-weight:700}
 code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 .nav{position:fixed;bottom:2vh;right:3vw;color:var(--dim);font-size:1.2vw}
 </style></head><body>
@@ -95,6 +99,27 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
     <li>Sin red: usa la copia integrada. JSON roto: se queda el último bueno.</li>
     <li>Construido con spec primero: <code>SPEC-001-mvp.md</code> (alcance, datos, casos borde, criterios).</li>
   </ul>
+</section>
+
+<section class="slide">
+  <div class="k">Cómo · plataforma OnStage</div>
+  <h2>La Tab5 se conecta a la API de OnStage</h2>
+  <div class="flow" style="margin-bottom:2.5vh;flex-wrap:nowrap;font-size:1.6vw">
+    <div class="box">Organizador edita<br>en la web OnStage</div><span class="arrow">→</span>
+    <div class="box">API REST<br><code>/api/v1</code> · JSON</div><span class="arrow">→</span>
+    <div class="box">Tab5 con su<br>API key de dispositivo</div><span class="arrow">→</span>
+    <div class="box">Agenda, aforo y<br>check-in en vivo</div>
+  </div>
+  <table class="api">
+    <tr><th>Método</th><th>Ruta</th><th>En la Tab5</th></tr>
+    <tr><td>GET</td><td><code>/events</code></td><td>Elegir el evento y su sede</td></tr>
+    <tr><td>GET</td><td><code>/events/{slug}</code></td><td>Llegada y Mapa: sede, sala, sesiones</td></tr>
+    <tr><td>GET</td><td><code>/events/{slug}/schedule</code></td><td>Ahora y Agenda</td></tr>
+    <tr><td>GET</td><td><code>/events/{slug}/availability</code></td><td>Staff: sala abierta o llena</td></tr>
+    <tr><td>POST</td><td><code>/access/validate</code></td><td>Escanear un pase: ¿es válido? (no registra nada)</td></tr>
+    <tr><td>POST</td><td><code>/access/check-in</code></td><td>Check-in en la puerta; escanear dos veces no duplica</td></tr>
+  </table>
+  <p class="dim" style="font-size:1.5vw">Contrato acordado con el equipo de la plataforma. Integración en curso: hoy la Tab5 aún lee <code>event.json</code>, que se queda como respaldo sin red.</p>
 </section>
 
 <section class="slide">
