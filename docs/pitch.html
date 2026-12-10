@@ -28,9 +28,9 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 <section class="slide on">
   <div class="k">Los Devins · DevFest CDMX 2026 · Hackathon</div>
   <h1 style="font-size:9vw;color:var(--pink);margin-bottom:1vh">OnStage</h1>
-  <p style="font-size:2.8vw;margin:0 0 3vh">Un JSON, todas las pantallas al día.</p>
+  <p style="font-size:2.8vw;margin:0 0 3vh">Una plataforma, todas las pantallas al día.</p>
   <h2>Que nadie pregunte "¿a dónde voy?"</h2>
-  <p class="dim">Guía de evento para staff y visitantes: pantallas Tab5, gafetes QR y tu teléfono.</p>
+  <p class="dim">Plataforma web para organizar el evento + guía para staff y visitantes: pantallas Tab5, gafetes y tu teléfono.</p>
 </section>
 
 <section class="slide">
@@ -47,22 +47,38 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 
 <section class="slide">
   <div class="k">Qué</div>
-  <h2>Seis pantallas y un aviso</h2>
-  <div class="grid">
+  <h2>Siete pantallas y un aviso</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:1.4vw">
     <div class="card"><h3>Ahora</h3><p>Qué pasa en cada sala en este momento y qué sigue.</p></div>
-    <div class="card"><h3>Mapa</h3><p>Esquema del campus. Toca la sala y se ilumina su edificio. "AQUÍ".</p></div>
+    <div class="card"><h3>Mapa</h3><p>Campus y plano del nivel N1: toca un salón y ves tu ruta, rutas de evacuación y extintores.</p></div>
     <div class="card"><h3>Agenda</h3><p>Todas las charlas con hora, sala y ponente.</p></div>
     <div class="card"><h3>FAQ</h3><p>¿Primero registro o fila? ¿Dónde es el taller? Baños, comida, enfermería.</p></div>
     <div class="card"><h3>Llegada</h3><p>Checklist: QR → pulsera → fila → sala.</p></div>
     <div class="card"><h3>Staff</h3><p>Estado de cada sala: abierto, lleno, retraso. Quién atiende dónde.</p></div>
+    <div class="card" style="border-top-color:var(--amber)"><h3>VIP</h3><p>Pase VIP con tu wallet Tangem (propuesta).</p></div>
+    <div class="card" style="border-top-color:var(--amber)"><h3>Aviso</h3><p>Banner en todas las pantallas: "El taller se movió al salón 131".</p></div>
   </div>
-  <p class="dim">+ banner de avisos en todas las pantallas: "Taller NFC se movió a Sala 2".</p>
 </section>
 
 <section class="slide">
   <div class="k">Qué · en el dispositivo</div>
   <h2>Funcionando en la Tab5</h2>
-  <img src="img/tab5-ahora.jpg" alt="Pantalla Ahora en la Tab5">
+  <img src="img/tab5-ahora.jpg" alt="Pantalla Ahora en la Tab5 con datos descargados a las 17:58">
+  <p class="dim" style="font-size:1.5vw">Captura real, hoy 17:58: la Tab5 descargó los datos por un hotspot 3G (la Wi-Fi del recinto pide login).</p>
+</section>
+
+<section class="slide">
+  <div class="k">Qué · mapa del edificio</div>
+  <h2>¿Cómo llego al salón?</h2>
+  <div style="display:flex;gap:3vw;align-items:center">
+    <img src="img/tab5-mapa-n1.jpg" alt="Plano del nivel N1 en la Tab5 con la ruta al salón H" style="max-height:60vh;max-width:62%">
+    <ul style="flex:1">
+      <li>Plano del <b>nivel N1</b>: salones A–H, escaleras, baños.</li>
+      <li>Toca un salón: <b>tu ruta</b> en rosa desde "AQUÍ" y cómo llegar.</li>
+      <li><b>Rutas de evacuación</b> y <b>extintores</b> con un toque.</li>
+      <li>Diseño del equipo (Material 3 Expressive), llevado a la Tab5.</li>
+    </ul>
+  </div>
 </section>
 
 <section class="slide">
@@ -81,22 +97,38 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 </section>
 
 <section class="slide">
-  <div class="k">Cómo funciona · 41 s</div>
+  <div class="k">Qué · plataforma OnStage</div>
+  <h2>La web donde se organiza todo</h2>
+  <div style="display:flex;gap:3vw;align-items:center">
+    <img src="img/onstage-eventos.jpg" alt="Diseño de la lista de eventos de OnStage" style="max-height:62vh;max-width:50%">
+    <ul style="flex:1">
+      <li><b>Organizador:</b> eventos, sesiones, salas y horarios; avisos y FAQ.</li>
+      <li><b>Asistente:</b> registro con cupo y aprobación, y su <b>pase QR</b>.</li>
+      <li><b>Staff:</b> check-in con QR o manual; escanear dos veces no duplica.</li>
+      <li><b>Kiosco</b> de registro y <b>pantalla de sala</b> en el navegador.</li>
+      <li>Laravel 12 + React, 59 pruebas automáticas.</li>
+    </ul>
+  </div>
+  <p class="dim" style="font-size:1.5vw">Diseño de la lista de eventos (propuesta del equipo).</p>
+</section>
+
+<section class="slide">
+  <div class="k">Cómo funciona · 46 s</div>
   <video src="video/onstage.mp4" poster="video/poster.jpg" controls muted playsinline preload="metadata" style="width:100%;max-height:74vh;border-radius:12px;border:2px solid var(--line);background:#000"></video>
 </section>
 
 <section class="slide">
   <div class="k">Cómo</div>
-  <h2>Un JSON, todas las pantallas</h2>
-  <div class="flow">
-    <div class="box">Organizador edita<br><code>data/event.json</code></div><span class="arrow">→</span>
-    <div class="box">GitHub</div><span class="arrow">→</span>
-    <div class="box">Cada Tab5 lo baja<br>cada 60 s (HTTPS)</div><span class="arrow">→</span>
+  <h2>Una fuente de verdad, todas las pantallas</h2>
+  <div class="flow" style="flex-wrap:nowrap;font-size:1.7vw">
+    <div class="box">Organizador edita<br>en la web OnStage</div><span class="arrow">→</span>
+    <div class="box">API OnStage</div><span class="arrow">→</span>
+    <div class="box">Cada Tab5 la consulta<br>cada 60 s</div><span class="arrow">→</span>
     <div class="box">LVGL redibuja<br>Ahora · Mapa · Avisos</div>
   </div>
   <ul>
     <li>Hardware: M5Stack Tab5 (ESP32-P4, 5" 1280×720 táctil). Firmware ESP-IDF 6 + LVGL 9.</li>
-    <li>Sin red: usa la copia integrada. JSON roto: se queda el último bueno.</li>
+    <li>Tres niveles de respaldo: <b>API</b> → <code>event.json</code> en GitHub → copia integrada sin red.</li>
     <li>Construido con spec primero: <code>SPEC-001-mvp.md</code> (alcance, datos, casos borde, criterios).</li>
   </ul>
 </section>
@@ -119,17 +151,17 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
     <tr><td>POST</td><td><code>/access/validate</code></td><td>Escanear un pase: ¿es válido? (no registra nada)</td></tr>
     <tr><td>POST</td><td><code>/access/check-in</code></td><td>Check-in en la puerta; escanear dos veces no duplica</td></tr>
   </table>
-  <p class="dim" style="font-size:1.5vw">Contrato acordado con el equipo de la plataforma. Integración en curso: hoy la Tab5 aún lee <code>event.json</code>, que se queda como respaldo sin red.</p>
+  <p class="dim" style="font-size:1.5vw">Contrato acordado con el equipo de la plataforma. La Tab5 ya tiene la URL y su API key, y consulta la API cada 60 s; mientras la API no esté publicada, usa <code>event.json</code> de GitHub.</p>
 </section>
 
 <section class="slide">
-  <div class="k">Cómo · lo que hicimos en 1 hora</div>
+  <div class="k">Cómo · lo que hicimos hoy</div>
   <h2>Spec → código → dispositivo</h2>
   <ul>
-    <li><b>SPEC-001</b> con alcance y lo que queda fuera.</li>
-    <li><b>Datos reales</b> de hoy: 5 salas, 20 charlas, FAQ, checklist.</li>
-    <li><b>App LVGL</b> de ~330 líneas, compilada a la primera, flasheada y verificada en el dispositivo.</li>
-    <li>Todo en el repo: código, datos, bitácora y esta presentación.</li>
+    <li><b>SPEC-001</b> y <b>AGENTS.md</b>: alcance, reglas y lo que queda fuera.</li>
+    <li><b>Plataforma web</b> OnStage (Laravel + React) con registro, pases QR y check-in.</li>
+    <li><b>App de la Tab5</b> (~770 líneas): siete pestañas, plano N1 y conexión a la API con su key.</li>
+    <li><b>Gafete e-paper</b>, video y esta presentación. Todo verificado en el dispositivo.</li>
   </ul>
 </section>
 
@@ -172,12 +204,13 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
   <div class="k">Siguiente</div>
   <h2>Lo que sigue</h2>
   <ul>
+    <li><b>Check-in en la puerta</b>: la cámara de la Tab5 escanea el pase QR contra la API.</li>
     <li><b>Modo staff</b> con PIN: cambiar estado de sala desde la pantalla.</li>
-    <li><b>Botón en cada puerta</b> (lleno / abierto) que actualiza a todos.</li>
+    <li><b>Pase VIP con Tangem</b>: verificar la firma de la tarjeta.</li>
     <li><b>Pregunta por voz</b>: "¿dónde es el hackathon?" con Gemini.</li>
-    <li><b>QR en pantalla</b>: la misma guía en tu teléfono.</li>
+    <li><b>HTTPS y dominio</b> para la API antes de un evento real.</li>
   </ul>
-  <p style="color:var(--amber)"><b>OnStage</b>: un JSON, todas las pantallas al día. Nadie pregunta "¿a dónde voy?".</p>
+  <p style="color:var(--amber)"><b>OnStage</b>: una plataforma, todas las pantallas al día. Nadie pregunta "¿a dónde voy?".</p>
 </section>
 
 <div class="nav">← → para navegar</div>

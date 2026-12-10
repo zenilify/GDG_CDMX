@@ -1,0 +1,32 @@
+<template>
+  <style>
+
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.cap{position:absolute;left:192px;right:192px;bottom:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+.kick{position:absolute;left:192px;top:120px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+
+
+#mp-dev{position:absolute;left:304px;top:150px;width:1312px;height:752px;border-radius:36px;background:#1d232b;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#mp-scr{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:20px}
+#mp-img{display:block;width:1280px;height:720px;transform-origin:42% 70%}
+#mp-ban{position:absolute;left:16px;top:88px;width:1248px;height:46px;background:#EC4899;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-size:28px;font-weight:700;color:#0B0F14}
+#mp-cap{bottom:70px}
+#mp-cap b{color:#EC4899}
+
+  </style>
+  <div id="root" data-composition-id="mapa" data-width="1920" data-height="1080">
+
+    <div id="mp-dev" class="clip" data-start="0" data-duration="5.5"><div id="mp-scr"><img id="mp-img" src="assets/tab5-mapa-n1.jpg" alt=""></div></div>
+    <div id="mp-cap" class="cap clip" data-start="0" data-duration="5.5">Toca un salón → <b>tu ruta</b> en el plano del edificio</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#mp-dev",{opacity:0,y:40},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0);
+    tl.fromTo("#mp-img",{scale:1},{scale:1.06,duration:3.2,ease:"sine.inOut"},0.8);
+    tl.fromTo("#mp-cap",{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:"power3.out"},2.6);
+
+    window.__timelines["mapa"] = tl;
+  </script>
+</template>
