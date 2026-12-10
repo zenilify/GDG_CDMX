@@ -31,6 +31,7 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
   <p style="font-size:2.8vw;margin:0 0 3vh">Una plataforma, todas las pantallas al día.</p>
   <h2>Que nadie pregunte "¿a dónde voy?"</h2>
   <p class="dim">Plataforma web para organizar el evento + guía para staff y visitantes: pantallas Tab5, gafetes y tu teléfono.</p>
+  <p style="font-size:1.7vw;margin-top:3vh"><b style="color:var(--pink)">Los Devins:</b> Michel Oswaldo Palacios Mendez · Alexis Segura · Ivan Aguilar · Erick Hernandez Zenil</p>
 </section>
 
 <section class="slide">
@@ -98,22 +99,39 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
 
 <section class="slide">
   <div class="k">Qué · plataforma OnStage</div>
-  <h2>La web donde se organiza todo</h2>
-  <div style="display:flex;gap:3vw;align-items:center">
-    <img src="img/onstage-eventos.jpg" alt="Diseño de la lista de eventos de OnStage" style="max-height:62vh;max-width:50%">
-    <ul style="flex:1">
-      <li><b>Organizador:</b> eventos, sesiones, salas y horarios; avisos y FAQ.</li>
-      <li><b>Asistente:</b> registro con cupo y aprobación, y su <b>pase QR</b>.</li>
-      <li><b>Staff:</b> check-in con QR o manual; escanear dos veces no duplica.</li>
-      <li><b>Kiosco</b> de registro y <b>pantalla de sala</b> en el navegador.</li>
-      <li>Laravel 12 + React, 59 pruebas automáticas.</li>
+  <h2>La plataforma ya funciona</h2>
+  <div style="display:flex;gap:2vw;align-items:flex-start">
+    <img src="img/onstage-evento.jpg" alt="Página del evento DevFest CDMX 2026 con agenda, cupo y registro" style="height:64vh;max-height:none;max-width:none">
+    <img src="img/onstage-pase.jpg" alt="Pase QR aprobado para el Keynote de apertura" style="height:44vh;max-height:none;max-width:none">
+    <ul style="flex:1;margin-top:0">
+      <li><b>Evento</b> con mapa, avisos y agenda por sala.</li>
+      <li><b>Registro</b> con cupo (0/40) y aprobación del organizador.</li>
+      <li>Cada registro aprobado tiene su <b>pase QR</b>.</li>
+      <li>El staff lo escanea en la puerta: <b>check-in</b> sin duplicados.</li>
     </ul>
   </div>
-  <p class="dim" style="font-size:1.5vw">Diseño de la lista de eventos (propuesta del equipo).</p>
+  <p class="dim" style="font-size:1.5vw">Capturas reales de la plataforma, hoy, con datos de ejemplo.</p>
 </section>
 
 <section class="slide">
-  <div class="k">Cómo funciona · 46 s</div>
+  <div class="k">Qué · para el organizador</div>
+  <h2>Sedes, salas y registros en un solo lugar</h2>
+  <div style="display:flex;gap:2vw;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:1.5vh;width:46vw">
+      <img src="img/onstage-sedes.jpg" alt="Sedes y salas: mapa para fijar la sede y salas con piso y cupo" style="width:100%;max-height:none">
+      <img src="img/onstage-panel.jpg" alt="Panel: mis registros aprobados y cancelados con botón Mi pase" style="width:100%;max-height:none">
+    </div>
+    <ul style="flex:1;margin-top:0">
+      <li><b>Sedes y salas</b>: ubicación en el mapa, piso y cupo de cada sala.</li>
+      <li>Las mismas salas que muestran la <b>Tab5</b> y la pantalla de sala.</li>
+      <li><b>Panel</b> del asistente: sus registros y su pase.</li>
+      <li>Roles por evento: dueño, admin, editor, staff.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="k">Cómo funciona · 52 s</div>
   <video src="video/onstage.mp4" poster="video/poster.jpg" controls muted playsinline preload="metadata" style="width:100%;max-height:74vh;border-radius:12px;border:2px solid var(--line);background:#000"></video>
 </section>
 
@@ -151,7 +169,7 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
     <tr><td>POST</td><td><code>/access/validate</code></td><td>Escanear un pase: ¿es válido? (no registra nada)</td></tr>
     <tr><td>POST</td><td><code>/access/check-in</code></td><td>Check-in en la puerta; escanear dos veces no duplica</td></tr>
   </table>
-  <p class="dim" style="font-size:1.5vw">Contrato acordado con el equipo de la plataforma. La Tab5 ya tiene la URL y su API key, y consulta la API cada 60 s; mientras la API no esté publicada, usa <code>event.json</code> de GitHub.</p>
+  <p class="dim" style="font-size:1.5vw">Contrato acordado con el equipo de la plataforma. La Tab5 ya tiene la URL y su API key y consulta la API cada 60 s. La plataforma se está empaquetando en un contenedor para publicarla en el servidor; mientras tanto la Tab5 usa <code>event.json</code> de GitHub.</p>
 </section>
 
 <section class="slide">
@@ -159,7 +177,7 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
   <h2>Spec → código → dispositivo</h2>
   <ul>
     <li><b>SPEC-001</b> y <b>AGENTS.md</b>: alcance, reglas y lo que queda fuera.</li>
-    <li><b>Plataforma web</b> OnStage (Laravel + React) con registro, pases QR y check-in.</li>
+    <li><b>Plataforma web</b> OnStage (Laravel + React) con registro, pases QR y check-in, en contenedor para el servidor.</li>
     <li><b>App de la Tab5</b> (~770 líneas): siete pestañas, plano N1 y conexión a la API con su key.</li>
     <li><b>Gafete e-paper</b>, video y esta presentación. Todo verificado en el dispositivo.</li>
   </ul>
@@ -211,6 +229,7 @@ code{background:var(--panel);padding:.1em .4em;border-radius:6px;font-size:.9em}
     <li><b>HTTPS y dominio</b> para la API antes de un evento real.</li>
   </ul>
   <p style="color:var(--amber)"><b>OnStage</b>: una plataforma, todas las pantallas al día. Nadie pregunta "¿a dónde voy?".</p>
+  <p class="dim" style="font-size:1.6vw"><b style="color:var(--pink)">Los Devins:</b> Michel Oswaldo Palacios Mendez · Alexis Segura · Ivan Aguilar · Erick Hernandez Zenil</p>
 </section>
 
 <div class="nav">← → para navegar</div>

@@ -1,0 +1,34 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;background:#0B0F14;font-family:Inter,sans-serif;color:#E6EDF3;overflow:hidden}
+.kick{position:absolute;left:192px;top:110px;font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#EC4899}
+#pl-t{position:absolute;left:192px;top:160px;font-size:64px;font-weight:800;letter-spacing:-0.03em;margin:0}
+#pl-t b{color:#EC4899}
+#pl-ev{position:absolute;left:192px;top:270px;height:700px;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#pl-pase{position:absolute;left:900px;top:300px;height:540px;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#pl-list{position:absolute;left:1380px;top:330px;width:360px;font-size:38px;font-weight:700;line-height:1.5}
+#pl-list div{margin-bottom:22px}
+#pl-list span{color:#EC4899}
+  </style>
+  <div id="root" data-composition-id="plataforma" data-width="1920" data-height="1080">
+    <div id="pl-k" class="kick clip" data-start="0" data-duration="5.5">La web OnStage · capturas reales</div>
+    <h1 id="pl-t" class="clip" data-start="0" data-duration="5.5">El organizador arma el evento en <b>OnStage</b></h1>
+    <img id="pl-ev" class="clip" data-start="0" data-duration="5.5" src="assets/onstage-evento.jpg" alt="">
+    <img id="pl-pase" class="clip" data-start="0" data-duration="5.5" src="assets/onstage-pase.jpg" alt="">
+    <div id="pl-list" class="clip" data-start="0" data-duration="5.5">
+      <div id="pl-a"><span>✓</span> Sedes y salas</div>
+      <div id="pl-b"><span>✓</span> Agenda y cupo</div>
+      <div id="pl-c"><span>✓</span> Pase QR</div>
+      <div id="pl-d"><span>✓</span> Check-in</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pl-k",{opacity:0},{opacity:1,duration:0.4},0);
+    tl.fromTo("#pl-t",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.1);
+    tl.fromTo("#pl-ev",{opacity:0,y:60},{opacity:1,y:0,duration:0.6,ease:"power3.out"},0.4);
+    tl.fromTo("#pl-pase",{opacity:0,x:60},{opacity:1,x:0,duration:0.6,ease:"power3.out"},1.2);
+    ["#pl-a","#pl-b","#pl-c","#pl-d"].forEach((s,i)=>tl.fromTo(s,{opacity:0,x:20},{opacity:1,x:0,duration:0.35,ease:"power2.out"},2.0+i*0.4));
+    window.__timelines["plataforma"] = tl;
+  </script>
+</template>
